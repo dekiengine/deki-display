@@ -47,26 +47,12 @@ window.addEventListener('load', function () {
 </head>
 <body>
 <div class="deki-bar">
-  <a class="deki-brand" href="https://dekiengine.com/zh/">
-    <!-- The site's cat, hugo-dekiengine/layouts/partials/deki-cat.html, kept still by deki.css.
-         Its clip path is gone: only the entrance animation needs it. -->
-    <svg class="brand-mark deki-cat" aria-hidden="true" focusable="false" viewBox="0 0 16 9" width="32" height="18" shape-rendering="crispEdges"><style>.deki-cat .cat-paws{opacity:1}
-@keyframes deki-cat-paws-in{0%{opacity:0}30.77%{opacity:1}100%{opacity:1}}
-.deki-cat .cat-paws{animation:deki-cat-paws-in 1.3s step-end 0s both}
-.deki-cat .cat-peek{transform:none}
-@keyframes deki-cat-peek-in{0%{transform:translateY(8px)}46.15%{transform:translateY(7px)}53.85%{transform:translateY(6px)}61.54%{transform:translateY(5px)}69.23%{transform:translateY(4px)}76.92%{transform:translateY(3px)}84.62%{transform:translateY(2px)}92.31%{transform:translateY(1px)}100%{transform:none}}
-.deki-cat .cat-peek{animation:deki-cat-peek-in 1.3s step-end 0s both}
-.deki-cat .cat-shut{opacity:0}
-@keyframes deki-cat-shut-idle{0%{opacity:0}8.53%{opacity:1}8.81%{opacity:0}41.96%{opacity:1}42.24%{opacity:0}42.58%{opacity:1}42.87%{opacity:0}77.26%{opacity:1}79.82%{opacity:0}100%{opacity:0}}
-.deki-cat .cat-shut{animation:deki-cat-shut-idle 35.18s step-end 1.3s infinite}
-.deki-cat .cat-face{transform:none}
-@keyframes deki-cat-face-idle{0%{transform:none}18.76%{transform:translate(-1px,0px)}22.74%{transform:none}51.39%{transform:translate(1px,0px)}55.37%{transform:none}65.32%{transform:translate(0px,-1px)}68.73%{transform:none}88.35%{transform:translate(-1px,0px)}90.62%{transform:translate(1px,0px)}92.89%{transform:none}100%{transform:none}}
-.deki-cat .cat-face{animation:deki-cat-face-idle 35.18s step-end 1.3s infinite}
-.deki-cat .cat-ear{transform:none}
-@keyframes deki-cat-ear-idle{0%{transform:none}31.27%{transform:translateY(1px)}31.5%{transform:none}31.78%{transform:translateY(1px)}32.01%{transform:none}100%{transform:none}}
-.deki-cat .cat-ear{animation:deki-cat-ear-idle 35.18s step-end 1.3s infinite}
-@media (prefers-reduced-motion:reduce){.deki-cat *{animation:none!important}}</style><g><g><g class="cat-peek"><g class="cat-ear"><rect x="12" y="0" width="1" height="1" fill="#3bc3ff"/><rect x="11" y="1" width="2" height="1" fill="#3bc3ff"/></g><rect x="3" y="0" width="1" height="1" fill="#3bc3ff"/><rect x="3" y="1" width="2" height="1" fill="#3bc3ff"/><rect x="3" y="2" width="10" height="1" fill="#3bc3ff"/><rect x="2" y="3" width="12" height="1" fill="#3bc3ff"/><rect x="2" y="4" width="12" height="1" fill="#3bc3ff"/><rect x="2" y="5" width="12" height="1" fill="#3bc3ff"/><rect x="2" y="6" width="12" height="1" fill="#3bc3ff"/><rect x="2" y="7" width="12" height="1" fill="#3bc3ff"/><g class="cat-face"><rect x="4" y="4" width="1" height="1" fill="#0a0b0d"/><rect x="5" y="4" width="1" height="1" fill="#e8e6e1"/><rect x="10" y="4" width="1" height="1" fill="#0a0b0d"/><rect x="11" y="4" width="1" height="1" fill="#e8e6e1"/><rect x="4" y="5" width="2" height="1" fill="#0a0b0d"/><rect x="10" y="5" width="2" height="1" fill="#0a0b0d"/><rect x="7" y="6" width="2" height="1" fill="#ff8fb8"/><g class="cat-shut"><rect x="4" y="4" width="2" height="1" fill="#3bc3ff"/><rect x="10" y="4" width="2" height="1" fill="#3bc3ff"/></g></g></g></g><g class="cat-paws"><rect x="3" y="7" width="2" height="1" fill="#9de1ff"/><rect x="11" y="7" width="2" height="1" fill="#9de1ff"/></g><rect x="0" y="8" width="16" height="1" fill="#0c82bf"/></g></svg>
-    <span class="deki-brand-name">DEKI<span class="deki-slash">/</span>ENGINE</span>
+  <a class="deki-brand" href="https://dekiengine.com/zh/" aria-label="Deki">
+    <!-- The Deki icon and wordmark, as on the site (hugo-dekiengine/layouts/partials/deki-logo.html),
+         from deki-brand's icon/deki-icon.svg and logo/deki-wordmark-on-dark.svg. It stays still:
+         every link here loads a whole page. -->
+    <svg class="deki-icon" aria-hidden="true" focusable="false" viewBox="6 4 94 94"><g><path d="M20 16 L44 34 L68 34 L92 16 L92 94 L20 94 Z M14 10 L38 28 L44 34 L20 16 Z M38 28 L62 28 L68 34 L44 34 Z M62 28 L86 10 L92 16 L68 34 Z M92 16 L92 94 L86 88 L86 10 Z M92 94 L20 94 L14 88 L86 88 Z M14 88 L14 10 L20 16 L20 94 Z" fill="#2B85C4" stroke="#2B85C4" stroke-width="6" stroke-linejoin="round"/><path d="M14 10 L38 28 H62 L86 10 V88 H14 Z" fill="#3BC3FF" stroke="#3BC3FF" stroke-width="6" stroke-linejoin="round"/><path d="M26 40 H74 Q78 40 78 44 V72 Q78 76 74 76 H26 Q22 76 22 72 V44 Q22 40 26 40 Z" fill="#0A0B0D"/><path d="M34 48 h8 v16 h-8 Z M58 48 h8 v16 h-8 Z" fill="#3BC3FF" fill-rule="evenodd"/></g></svg>
+    <svg class="deki-wordmark" aria-hidden="true" focusable="false" viewBox="-4 -4 298.0 78.9"><g transform="translate(0.00 58.08) skewX(-10)"><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(8.80 8.80)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(7.92 7.92)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(7.04 7.04)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(6.16 6.16)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(5.28 5.28)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(4.40 4.40)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(3.52 3.52)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(2.64 2.64)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(1.76 1.76)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" transform="translate(0.88 0.88)" fill="#2B85C4"/><path d="M68.24 -29.44Q68.24 -20.56 64.24 -13.92Q60.24 -7.28 52.24 -3.64Q44.24 0.0 32.56 0.0Q25.44 0.0 18.080000000000002 0.0Q10.72 0.0 3.2 -0.08Q3.84 -15.84 3.84 -29.44Q3.84 -43.2 3.2 -58.160000000000004Q12.72 -58.96 28.8 -58.96Q43.84 -58.96 52.56 -55.32Q61.28 -51.68 64.75999999999999 -45.24Q68.24 -38.800000000000004 68.24 -29.44ZM34.800000000000004 -15.92Q42.24 -15.92 44.72 -19.52Q47.2 -23.12 47.2 -29.44Q47.2 -35.52 44.6 -39.28Q42.0 -43.04 34.800000000000004 -43.04Q27.04 -43.04 23.2 -42.56V-15.92Z M93.52 -14.64Q123.92 -14.8 137.6 -15.52Q137.04 -12.24 136.92000000000002 -8.76Q136.8 -5.28 136.8 0.0H74.64Q75.28 -15.52 75.28 -29.04Q75.28 -42.56 74.64 -58.08H136.8V-43.6H93.52V-35.92Q97.36 -35.84 104.88 -35.84Q117.6 -35.84 131.2 -36.32V-22.56Q117.6 -23.04 104.88 -23.04Q97.36 -23.04 93.52 -22.96Z M185.76000000000002 0.0Q182.0 -6.8 173.28000000000003 -20.8L163.92000000000002 -11.52V0.0H144.0Q144.64000000000001 -15.52 144.64000000000001 -29.04Q144.64000000000001 -42.56 144.0 -58.08H163.92000000000002V-34.64Q178.64000000000001 -49.2 184.88 -58.08H210.8L185.60000000000002 -33.12Q191.20000000000002 -25.28 198.20000000000002 -16.080000000000002Q205.20000000000002 -6.88 210.88 0.0Z M263.76 -42.160000000000004Q254.24 -42.64 249.68 -42.72V-15.36Q254.32000000000002 -15.44 263.76 -15.92V0.0H217.28V-15.92Q226.48000000000002 -15.44 231.28 -15.36V-42.72Q226.48000000000002 -42.64 217.28 -42.160000000000004V-58.08H263.76Z" fill="#E8E6E1"/></g></svg>
   </a>
   <span class="deki-bar-tag">文档</span>
   <div class="deki-tabs">
@@ -98,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.40.1</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.50.0</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -153,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 自己的显示库。驱动大多数爱好者开发板使用的屏幕，读取它们的触摸，并完整地发送每一帧。</p>
-<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.40.0 · 需要引擎 0.40.0 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
+<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.50.0 · 需要引擎 0.50.0 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
 <p>使用 <span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> 或通过包管理器安装。引擎自身的组件和 C++ API 见 <a href="https://dekiengine.github.io/docs/zh/">Deki 文档</a>。</p>
 <p>在编辑器中显示为 **Display**。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -164,6 +150,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="#c-displaypanelcomponent" title="DisplayPanelComponent">DisplayPanelComponent</a>  </td><td class="markdownTableBodyNone">显示屏  </td><td class="markdownTableBodyNone">使用 Deki 自己的显示库，通过 SPI、四线 SPI 或 8 位、16 位并行总线驱动显示面板（ST7789、ILI9341、GC9A01 等），并将其交给引擎。  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><a class="el" href="#c-dsipanelcomponent" title="DsiPanelComponent">DsiPanelComponent</a>  </td><td class="markdownTableBodyNone">显示屏  </td><td class="markdownTableBodyNone">从游戏直接绘制的帧缓冲区驱动视频模式下的 MIPI-DSI 面板（EK79007 等），并将其交给引擎。  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><a class="el" href="#c-touchpanelcomponent" title="TouchPanelComponent">TouchPanelComponent</a>  </td><td class="markdownTableBodyNone">显示屏  </td><td class="markdownTableBodyNone">使用 Deki 自己的显示库读取面板的触摸控制器（I2C 上的 GT911、CST816、FT5x06；SPI 上的 XPT2046），作为指针输入。  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
@@ -175,6 +163,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Display Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_PANEL</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
 <tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">MIPI-DSI Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_DSI</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
+<tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone">Touch Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_TOUCH</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
@@ -279,6 +269,52 @@ DisplayPanelComponent</h2>
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><span class="tt">asyncPresent</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">true</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">在绘制下一帧的同时，从芯片的另一个核心发送每一帧：一帧的耗时是绘制和发送中较长的那个，而不是两者之和。需要双核芯片和两帧的外部内存（PSRAM）；没有时按绘制顺序发送，启动日志会说明。发送在游戏不使用的那个核心上以优先级 5 运行：几乎不动时约占该核心的 1，屏幕大部分变化时最多 20% 到 40（在 ESP32-S3 开发板上测得）。该核心上优先级高于 5 的自有任务会先运行。关闭后该核心完全归游戏使用，每帧需要绘制加发送的时间。  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="c-dsipanelcomponent"></a>
+DsiPanelComponent</h2>
+<p>从游戏直接绘制的帧缓冲区驱动视频模式下的 MIPI-DSI 面板（EK79007 等），并将其交给引擎。</p>
+<p>检视器中的名称：DSI 面板组件 · 类别：显示屏 · 类型：<span class="tt">DekiDisplay::DsiPanelComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">属性  </th><th class="markdownTableHeadNone">类型  </th><th class="markdownTableHeadNone">默认值  </th><th class="markdownTableHeadNone">约束  </th><th class="markdownTableHeadNone">说明  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">initSequence</span>  </td><td class="markdownTableBodyNone">string  </td><td class="markdownTableBodyNone"><span class="tt">""</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">启动面板控制器的命令，在视频流开始前通过 DSI 链路发送。它们由面板厂商提供。每行或每个 ';' 一条命令：先是其十六进制字节，然后是参数字节，最后可选 'delay &lt;ms&gt;'。'#' 开始注释  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">panelWidth</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">1024</span>  </td><td class="markdownTableBodyNone">1 到 4096  </td><td class="markdownTableBodyNone">宽度（像素）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">panelHeight</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">600</span>  </td><td class="markdownTableBodyNone">1 到 4096  </td><td class="markdownTableBodyNone">高度（像素）  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">frameBuffers</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">2</span>  </td><td class="markdownTableBodyNone">1 到 3  </td><td class="markdownTableBodyNone">帧缓冲区的数量。2 个：一个在绘制时另一个在显示，所以不会撕裂，但每一帧都要等待仍在发送上一帧的刷新。3 个：始终有一个空闲，所以绘制从不等待，代价是多占一帧的内存。1 个：省下一帧的内存，帧在显示的同时绘制  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">dataLanes</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">2</span>  </td><td class="markdownTableBodyNone">1 到 4  </td><td class="markdownTableBodyNone">面板所接的数据通道数  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">laneMbps</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">500</span>  </td><td class="markdownTableBodyNone">80 到 2500  </td><td class="markdownTableBodyNone">每条数据通道的比特率（Mbps），按面板厂商给出的值填写  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">pixelClockHz</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">视频流的像素时钟。它与前后肩一起决定刷新率  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">hsyncPulse</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 1024  </td><td class="markdownTableBodyNone">水平同步脉冲（像素）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">hBackPorch</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 1024  </td><td class="markdownTableBodyNone">水平后肩（像素）  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">hFrontPorch</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 1024  </td><td class="markdownTableBodyNone">水平前肩（像素）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">vsyncPulse</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 1024  </td><td class="markdownTableBodyNone">垂直同步脉冲（行）  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">vBackPorch</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 1024  </td><td class="markdownTableBodyNone">垂直后肩（行）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">vFrontPorch</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 1024  </td><td class="markdownTableBodyNone">垂直前肩（行）  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">rstPin</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">-1</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">面板的复位引脚，启动前先拉低再释放（-1：未连接，改为以软件复位开始启动）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">blPin</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">-1</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">背光使能引脚（-1 = 无）  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">blInvert</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">引脚为低电平时背光点亮  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">blPwmHz</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">以此频率用 PWM 驱动背光引脚，用于调节亮度，以及为 PWM 设计的背光驱动器（引脚保持高电平时可能闪烁）。0：引脚只做开关  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">blBrightness</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">100</span>  </td><td class="markdownTableBodyNone">1 到 100  </td><td class="markdownTableBodyNone">使用 PWM 时的背光亮度（百分比）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">drawInStrips</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">以在内部 RAM 中绘制的条带接收帧，在绘制下一条的同时把每一条复制到帧缓冲区（平台支持时用 DMA）：适用于放在 PSRAM 中的帧缓冲区，因为内部 RAM 快得多。关闭：帧直接绘制到帧缓冲区。最终仍由项目的帧模式（自动或条带）及其条带高度决定  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="c-touchpanelcomponent"></a>
 TouchPanelComponent</h2>
 <p>使用 Deki 自己的显示库读取面板的触摸控制器（I2C 上的 GT911、CST816、FT5x06；SPI 上的 XPT2046），作为指针输入。</p>
@@ -317,27 +353,60 @@ TouchPanelComponent</h2>
 更新日志</h1>
 <p>更新日志为英文。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.40.0</h2>
+0.50.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
-Changed</h2>
+Fixed</h2>
 <ul>
-<li><span class="tt">minEngine</span> 0.40.0: built against engine 0.40.0. A build of this package from before does not load and is rebuilt.</li>
+<li>PanelDisplay builds where the C++ library has no threads (a Raspberry Pi Pico build: Arm's arm-none-eabi library is built for one). Its lock and wake-ups are <span class="tt">PanelSync.h</span>'s, which do nothing there; with no present worker on such a platform, frames are sent as they are drawn.</li>
+<li>A GT911 set to pulse its INT line for each report (rising or falling edge, in its 0x804D switch) missed touches: the driver read a report only while INT was low, and a pulse comes and goes between two frames. It now reads how INT is set at start-up: held at a level, it reads while INT says a report waits (low or high, as set); pulsing, it reads the status every frame, as without INT. A controller whose setting cannot be read is read as before.</li>
 </ul>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-Fixed</h2>
+Added</h2>
 <ul>
-<li>A panel no longer goes black when the game has used up the internal RAM. The display frees its DMA bands once the panel is cleared, so a frame drawn in strips can have that RAM, and takes them back on the first present. When that RAM had gone since, every present failed and logged an error. It now takes smaller bands, down to a row, and logs a warning once; sending is a little slower with fewer rows.</li>
+<li><span class="tt">DsiPanelComponent</span> and <span class="tt">DsiDisplay</span>: MIPI-DSI panels in video mode. The game draws into a frame buffer the panel is not reading and Present shows it from the next refresh: no copy, no tearing. With two buffers each frame waits for the refresh still sending the other; with three (<span class="tt">frameBuffers</span>) there is always one free and it never waits, for a frame's memory more (on the Elecrow 9" that took Tiny Farm from 18.7 to 26.2 fps). The panel's start-up (&lt;tt&gt;initSequence&lt;/tt&gt;), link and video timing are
+  set in the boot scene. The platform gives the panel through &lt;tt&gt;MipiDsi&lt;/tt&gt;'s
+  factory (deki-esp32-integration does on the ESP32-P4). Runs on the Elecrow
+  CrowPanel Advanced 9".</li>
+<li>A DSI panel's backlight can be driven with PWM (<span class="tt">blPwmHz</span>, <span class="tt">blBrightness</span>; <span class="tt">DsiDisplay::SetBrightness</span>) where the platform has it, on and off otherwise.</li>
+<li><span class="tt">TouchPanelComponent</span> lays touch over a DSI panel too, at its size.</li>
+<li>A DSI panel can take frames in strips (<span class="tt">drawInStrips</span>, off by default): each strip is drawn in one of two buffers in internal RAM and copied into the frame being put together while the next is drawn, by the platform's DMA where it has one (<span class="tt">IDsiPanel::StartRowsCopy</span>); rows no strip brought come from the frame shown before. For frame buffers in PSRAM. On the Elecrow 9" (ESP32-P4, strips drawn on both cores) Tiny Farm runs at 60 fps
+  in strips of 28 rows with the panel at 55 MHz, against 44.2 in whole
+  frames. A frame redrawn in parts (the project's &lt;tt&gt;redrawChanges&lt;/tt&gt;) copies
+  from the frame shown only the rows its buffer does not already hold, those
+  the frames since it was last drawn changed, not every row it did not draw:
+  a frame changing a few rows no longer costs a whole frame's copy. It takes
+  part of a strip as it is (&lt;tt&gt;SendsPartOfAStrip&lt;/tt&gt;), so only what changed is
+  drawn, not the strip's whole rows; each buffer keeps which columns of each
+  row it holds stale, and copies from the frame shown only those the frame
+  did not draw itself: a widget animating in one place copies nothing. A row
+  may get several parts of a frame; what lies between them comes from the
+  frame shown.
+
+@subsection autotoc_md3 Changed
+- &lt;tt&gt;minEngine&lt;/tt&gt; 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
+  this package's previous version.
+
+@subsection autotoc_md4 0.40.0
+
+@subsection autotoc_md5 Changed
+- &lt;tt&gt;minEngine&lt;/tt&gt; 0.40.0: built against engine 0.40.0. A build of this package
+  from before does not load and is rebuilt.
+
+@subsection autotoc_md6 Fixed
+- A panel no longer goes black when the game has used up the internal RAM.
+  The display frees its DMA bands once the panel is cleared, so a frame drawn
+  in strips can have that RAM, and takes them back on the first present. When
+  that RAM had gone since, every present failed and logged an error. It now
+  takes smaller bands, down to a row, and logs a warning once; sending is a
+  little slower with fewer rows.
+
+更早的版本：&lt;a href="<a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md</a>" &gt;CHANGELOG.md&lt;/a&gt;
+
+&lt;hr&gt;
+
+由包的反射数据生成（引擎 0.50.0）。属性名就是场景文件中使用的键。重命名后会保留别名（&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;兼容性</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-0.30.3</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Fixed</h2>
-<ul>
-<li>The present worker signals that it has stopped while it still holds the lock, so a display destroyed right after async present is turned off no longer races the worker's last signal.</li>
-</ul>
-<p>更早的版本：<a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
-<hr  />
-<p>由包的反射数据生成（引擎 0.40.1）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
+<p>）。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
