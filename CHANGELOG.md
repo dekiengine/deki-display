@@ -8,7 +8,7 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.50.0
 
 ### Fixed
 - PanelDisplay builds where the C++ library has no threads (a Raspberry Pi
@@ -53,6 +53,10 @@ alongside one that has them.
   did not draw itself: a widget animating in one place copies nothing. A row
   may get several parts of a frame; what lies between them comes from the
   frame shown.
+
+### Changed
+- `minEngine` 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
+  this package's previous version.
 
 ## 0.40.0
 
