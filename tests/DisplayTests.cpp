@@ -903,10 +903,10 @@ TEST_F(DisplayTest, ShortOfMemoryTheBandsGetSmaller)
     PanelDisplay display(panel, io);
     PanelDisplay::Options options;
     options.bandRows = 16;
-    ASSERT_TRUE(display.Start(options));  // frees its bands once the panel is clear
+    Deki::Memory::SetBackend(new ShortDmaProvider(8 * 5 * 2));  // room for 5 rows: bands of 4
+    ASSERT_TRUE(display.Start(options));
     g_Events.clear();
 
-    Deki::Memory::SetBackend(new ShortDmaProvider(8 * 5 * 2));  // room for 5 rows: bands of 4
     const std::vector<uint8_t> frame(8 * 40 * 2, 0);
     display.Present(frame.data(), 8, 40, Deki::ColorFormat::RGB565);
     Deki::Memory::SetBackend(nullptr);
@@ -920,6 +920,31 @@ TEST_F(DisplayTest, ShortOfMemoryTheBandsGetSmaller)
         sent += part.bytes.size();
     }
     EXPECT_EQ(sent, frame.size());
+}
+
+// A panel that does not wait for its refresh sends every frame through the
+// bands, so they are made at start-up and kept: a scene that fills internal
+// RAM afterwards cannot shrink them.
+TEST_F(DisplayTest, WithoutWaitingForTheRefreshTheBandsAreKeptFromStart)
+{
+    RecordingIO io;
+    io.bigEndian = !Deki::kRGB565BigEndian;  // swapped, so through the bands
+    PanelController panel(io, &RecordDelay);
+    ASSERT_TRUE(panel.Init(SmallPanel(8, 40), nullptr));
+    PanelDisplay display(panel, io);
+    PanelDisplay::Options options;
+    options.bandRows = 16;
+    ASSERT_TRUE(display.Start(options));
+    g_Events.clear();
+
+    Deki::Memory::SetBackend(new ShortDmaProvider(8 * 5 * 2));  // the scene took the rest
+    const std::vector<uint8_t> frame(8 * 40 * 2, 0);
+    display.Present(frame.data(), 8, 40, Deki::ColorFormat::RGB565);
+    Deki::Memory::SetBackend(nullptr);
+
+    const std::vector<Event> parts = Of(Event::Pixels);
+    ASSERT_EQ(parts.size(), 3u);  // 16, 16 and 8 rows
+    EXPECT_EQ(parts[0].bytes.size(), 8u * 16 * 2);
 }
 
 TEST_F(DisplayTest, StartClearsThePanelBeforeTheBacklightComesOn)
