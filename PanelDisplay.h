@@ -113,6 +113,9 @@ public:
     // Sent turned, a whole frame goes out of a frame copy the worker turns as
     // it reads it: the copy is lent to be drawn in, and sent with no copying.
     uint8_t* LendFrame(size_t bytes) override;
+    // Makes the bands, which whole frames are sent through, before a scene
+    // takes the internal memory.
+    void WillPresentWholeFrames() override;
 
     /// Frames start on the panel's refresh (a TE pin is set and pulsing).
     bool IsTearFree() const { return (m_TePin >= 0 || m_Scanline) && !m_TeLost; }

@@ -8,6 +8,20 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+Needs deki-rendering 0.50.1.
+
+### Fixed
+- **A full first scene no longer leaves the board almost no DMA memory.**
+  PanelDisplay made its bands (15 KB of internal RAM on a T-Deck) on the
+  first frame, after the first scene had loaded. A scene with many objects
+  had by then filled internal RAM down to the 16 KB kept for drivers, and
+  the bands took most of that: 1.1 KB was left for SD-card transfers and
+  audio. The bands are now made before any scene loads: when rendering says
+  frames are whole, or at start-up on a panel that does not wait for its
+  refresh (every frame goes through the bands there).
+
 ## 0.50.0
 
 ### Fixed

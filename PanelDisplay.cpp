@@ -164,10 +164,16 @@ bool PanelDisplay::Start(const Options& options)
     // The panel's memory holds noise at power-on: black before the light.
     Clear();
     SetBacklight(true);
-    // The bands come back on the first present that needs them. A frame
-    // drawn in strips never does: its strips are sent from their own copies,
-    // and 20 KB of internal RAM is the scene's.
-    FreeBands();
+    // Waiting for the panel's refresh, a frame drawn in strips is sent from
+    // the strips' own copies, never through the bands: they go until
+    // rendering says frames are whole (WillPresentWholeFrames), and their
+    // internal RAM is the scene's otherwise. Every other frame goes
+    // through the bands, so they stay: made on the first frame, they would
+    // come out of what the scene left for drivers.
+    if (m_TePin >= 0 || m_Scanline)
+    {
+        FreeBands();
+    }
     DEKI_LOG_INFO("PanelDisplay: %dx%d %s, bands of %d rows, %s on the wire", static_cast<int>(m_Width),
                   static_cast<int>(m_Height), m_Controller.GetInfo().name, static_cast<int>(m_BandRows),
                   m_SwapRGB565 ? "swapped" : "as drawn");
@@ -248,6 +254,11 @@ bool PanelDisplay::EnsureBands()
     }
     DEKI_LOG_ERROR("PanelDisplay: cannot allocate a %zu-byte band", rowBytes);
     return false;
+}
+
+void PanelDisplay::WillPresentWholeFrames()
+{
+    EnsureBands();
 }
 
 void PanelDisplay::FreeBands()
