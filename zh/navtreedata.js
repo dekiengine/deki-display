@@ -33,13 +33,13 @@ var NAVTREE =
       [ "TouchPanelComponent", "index.html#c-touchpanelcomponent", null ]
     ] ],
     [ "更新日志", "index.html#changelog", [
-      [ "0.50.0", "index.html#autotoc_md0", null ],
-      [ "Fixed", "index.html#autotoc_md1", null ],
-      [ "Added", "index.html#autotoc_md2", null ],
-      [ "Changed", "index.html#autotoc_md3", null ],
-      [ "0.40.0", "index.html#autotoc_md4", null ],
-      [ "Changed", "index.html#autotoc_md5", null ],
-      [ "Fixed", "index.html#autotoc_md6", null ]
+      [ "0.50.1", "index.html#autotoc_md0", null ],
+      [ "Changed", "index.html#autotoc_md1", null ],
+      [ "Fixed", "index.html#autotoc_md2", null ],
+      [ "0.50.0", "index.html#autotoc_md3", null ],
+      [ "Fixed", "index.html#autotoc_md4", null ],
+      [ "Added", "index.html#autotoc_md5", null ],
+      [ "Changed", "index.html#autotoc_md6", null ]
     ] ]
   ] ]
 ];

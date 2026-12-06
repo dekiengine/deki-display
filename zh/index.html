@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.50.0</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.50.1</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 自己的显示库。驱动大多数爱好者开发板使用的屏幕，读取它们的触摸，并完整地发送每一帧。</p>
-<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.50.0 · 需要引擎 0.50.0 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
+<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.50.1 · 需要引擎 0.50.1 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
 <p>使用 <span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> 或通过包管理器安装。引擎自身的组件和 C++ API 见 <a href="https://dekiengine.github.io/docs/zh/">Deki 文档</a>。</p>
 <p>在编辑器中显示为 **Display**。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -353,14 +353,27 @@ TouchPanelComponent</h2>
 更新日志</h1>
 <p>更新日志为英文。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.50.0</h2>
+0.50.1</h2>
+<p>Needs deki-rendering 0.50.1.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Changed</h2>
+<ul>
+<li><span class="tt">minEngine</span> 0.50.1: built against engine 0.50.1. A build of this package from before does not load and is rebuilt.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Fixed</h2>
+<ul>
+<li><b>A full first scene no longer leaves the board almost no DMA memory.</b> PanelDisplay made its bands (15 KB of internal RAM on a T-Deck) on the first frame, after the first scene had loaded. A scene with many objects had by then filled internal RAM down to the 16 KB kept for drivers, and the bands took most of that: 1.1 KB was left for SD-card transfers and audio. The bands are now made before any scene loads: when rendering says frames are whole, or at start-up on a panel that does not wait for its refresh (every frame goes through the bands there).</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+0.50.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Fixed</h2>
 <ul>
 <li>PanelDisplay builds where the C++ library has no threads (a Raspberry Pi Pico build: Arm's arm-none-eabi library is built for one). Its lock and wake-ups are <span class="tt">PanelSync.h</span>'s, which do nothing there; with no present worker on such a platform, frames are sent as they are drawn.</li>
 <li>A GT911 set to pulse its INT line for each report (rising or falling edge, in its 0x804D switch) missed touches: the driver read a report only while INT was low, and a pulse comes and goes between two frames. It now reads how INT is set at start-up: held at a level, it reads while INT says a report waits (low or high, as set); pulsing, it reads the status every frame, as without INT. A controller whose setting cannot be read is read as before.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Added</h2>
 <ul>
 <li><span class="tt">DsiPanelComponent</span> and <span class="tt">DsiDisplay</span>: MIPI-DSI panels in video mode. The game draws into a frame buffer the panel is not reading and Present shows it from the next refresh: no copy, no tearing. With two buffers each frame waits for the refresh still sending the other; with three (<span class="tt">frameBuffers</span>) there is always one free and it never waits, for a frame's memory more (on the Elecrow 9" that took Tiny Farm from 18.7 to 26.2 fps). The panel's start-up (&lt;tt&gt;initSequence&lt;/tt&gt;), link and video timing are
@@ -382,29 +395,15 @@ Added</h2>
   may get several parts of a frame; what lies between them comes from the
   frame shown.
 
-@subsection autotoc_md3 Changed
+@subsection autotoc_md6 Changed
 - &lt;tt&gt;minEngine&lt;/tt&gt; 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
   this package's previous version.
-
-@subsection autotoc_md4 0.40.0
-
-@subsection autotoc_md5 Changed
-- &lt;tt&gt;minEngine&lt;/tt&gt; 0.40.0: built against engine 0.40.0. A build of this package
-  from before does not load and is rebuilt.
-
-@subsection autotoc_md6 Fixed
-- A panel no longer goes black when the game has used up the internal RAM.
-  The display frees its DMA bands once the panel is cleared, so a frame drawn
-  in strips can have that RAM, and takes them back on the first present. When
-  that RAM had gone since, every present failed and logged an error. It now
-  takes smaller bands, down to a row, and logs a warning once; sending is a
-  little slower with fewer rows.
 
 更早的版本：&lt;a href="<a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md</a>" &gt;CHANGELOG.md&lt;/a&gt;
 
 &lt;hr&gt;
 
-由包的反射数据生成（引擎 0.50.0）。属性名就是场景文件中使用的键。重命名后会保留别名（&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;兼容性</li>
+由包的反射数据生成（引擎 0.50.1）。属性名就是场景文件中使用的键。重命名后会保留别名（&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;兼容性</li>
 </ul>
 <p>）。 </p>
 </div></div><!-- PageDoc -->
