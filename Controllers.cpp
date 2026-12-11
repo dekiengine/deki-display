@@ -8,6 +8,8 @@
 
 #include "PanelController.h"
 
+#include <iterator>
+
 namespace DekiDisplay
 {
 
@@ -428,7 +430,7 @@ constexpr ControllerInfo kControllers[] = {
 const ControllerInfo& GetControllerInfo(Controller c)
 {
     const auto i = static_cast<size_t>(c);
-    return i < sizeof(kControllers) / sizeof(kControllers[0]) ? kControllers[i] : kControllers[0];
+    return i < std::size(kControllers) ? kControllers[i] : kControllers[0];
 }
 
 }  // namespace DekiDisplay
