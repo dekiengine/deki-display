@@ -99,6 +99,10 @@ public:
     void ClearActiveUIOverlay() override;
     uint8_t* GetRenderBuffer(int32_t* width, int32_t* height) override;
     void SetBacklight(bool on) override;
+    /// On a panel with its own brightness (an AMOLED, which has no
+    /// backlight): that brightness, as a share of the panel's usual.
+    void SetBrightness(float brightness) override;
+    bool HasBrightness() const override;
 
     // DekiRendering::IScanOrderedDisplay, offered while frames wait for the
     // tearing-effect line.
@@ -329,6 +333,10 @@ private:
     PanelController& m_Controller;
     IPanelIO& m_IO;
     Options m_Options;
+    // SetBrightness's, 0 to 1
+    float m_Brightness = 1.0f;
+    // SetBacklight's
+    bool m_LightOn = true;
     bool m_Initialized = false;
     int32_t m_Width = 0;
     int32_t m_Height = 0;

@@ -21,7 +21,8 @@ namespace DekiDisplay
 /// is not reading (GetRenderBuffer), and Present shows it from the next
 /// refresh. A frame is never drawn over while it is shown. With two buffers
 /// the game waits for the refresh still sending the other one to end; with
-/// three there is always one free, and it does not wait.
+/// three there is always one free, and it does not wait; a frame is then shown
+/// once the panel has started on the one before it (WaitForLastFrameTaken).
 ///
 /// It takes only whole frames (SupportsPartialPresent is false): a frame is
 /// drawn into a buffer that is shown whole. Redraw Changes still draws only
@@ -83,9 +84,9 @@ public:
     void SetBacklight(bool on) override;
     /// The backlight's brightness, 0 to 1, from now on; with a PWM backlight
     /// only (on and off otherwise). Kept across SetBacklight(false/true).
-    void SetBrightness(float brightness);
+    void SetBrightness(float brightness) override;
     /// Whether the backlight is dimmed with PWM.
-    bool HasBrightness() const { return m_Pwm; }
+    bool HasBrightness() const override { return m_Pwm; }
     /// With two buffers each frame waits for a refresh, so frames are timed
     /// to it; with one, frames are written while shown, and it is 0.
     uint32_t GetRefreshPeriodUs() const override;
@@ -109,6 +110,7 @@ public:
     /// One of two buffers in internal RAM, in turn; null when there is no
     /// memory for them (the renderer then draws in its own).
     uint8_t* GetStripBuffer(size_t bytes) override;
+    void ReserveStripBuffers(size_t bytes) override;
     // Part of a strip goes into the frame buffer as it is: only that is drawn,
     // and the rest comes from the frame shown, as far as it is not there yet.
     bool SendsPartOfAStrip() const override { return true; }
@@ -123,13 +125,24 @@ private:
     // A buffer the panel is not reading, waiting for refreshes to end while
     // there is none; after three, the next one anyway, said once in the log.
     int32_t FreeBuffer();
+    // Before a frame is shown: waits until the panel has started sending the
+    // one shown before it, which this one would otherwise replace unseen.
+    void WaitForLastFrameTaken();
     void SayLate();
     // Copies whole rows [y, y + rows) of `src` (rows `stride` pixels apart)
     // into frame buffer `index`, by the platform or on the CPU, and waits.
     void CopyRowsNow(int32_t index, int32_t y, int32_t rows, const uint8_t* src, int32_t stride);
     // Rows [y, y + rows) of the frame shown last, into frame buffer `index`.
     void KeepShownRows(int32_t index, int32_t y, int32_t rows);
+    // Parts of rows for frame buffer `index`, gathered and copied together
+    // (IDsiPanel::StartPartsCopy, or on the CPU): AddPart gathers one, copying
+    // those gathered when they are many; CopyParts starts the copy of those
+    // gathered, and waits for it unless `leftRunning`.
+    void AddPart(int32_t index, const uint8_t* src, int32_t x, int32_t y, int32_t pixels);
+    void CopyParts(int32_t index, bool leftRunning);
     void FreeStripBuffers();
+    // Both strip buffers, of at least `bytes`: true once they are there.
+    bool EnsureStripBuffers(size_t bytes);
 
     IDsiPanel& m_Panel;
     int32_t m_Width = 0;
@@ -148,7 +161,13 @@ private:
     // Strips (Options::strips).
     bool m_StripsOn = false;
     uint8_t* m_StripBuffers[2] = { nullptr, nullptr };
+    // What each was allocated as: a strip starts and ends on a 64-byte line
+    // of its own, so a platform's blender, which writes memory past the
+    // cache, shares no cache line of it with anything else.
+    uint8_t* m_StripMemory[2] = { nullptr, nullptr };
     size_t m_StripBytes = 0;
+    // gathered by AddPart
+    std::vector<IDsiPanel::RowPart> m_Parts;
     size_t m_StripsFailed = 0;  // the smallest size the two could not be had at, 0 for none
     int32_t m_NextStrip = 0;
     int32_t m_Assembling = -1;    // the frame buffer this frame's strips go into, -1 for none yet
@@ -172,9 +191,9 @@ private:
     std::vector<Span> m_Stale[kMaxBuffers];
     void MarkShown(int32_t index, const Span* drawn);
     // Copies into buffer `index` from the frame shown what it holds stale and
-    // this frame did not draw: whole rows by the platform's DMA, pieces of
-    // rows on the CPU (a DMA copy drops the CPU's cache over the rows it
-    // writes, so it never takes a row the CPU wrote this frame).
+    // this frame did not draw: whole rows and parts of rows, by the
+    // platform's copier where it has one (CopyRowsBetween, StartPartsCopy)
+    // and on the CPU where not.
     void KeepStaleParts(int32_t index);
     int32_t Slot(int32_t index) const { return index < kMaxBuffers ? index : kMaxBuffers - 1; }
 };

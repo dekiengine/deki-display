@@ -90,6 +90,12 @@ public:
     /// platform's clock).
     virtual bool GetFramesShown(uint64_t* frames, uint64_t* lastUs) const = 0;
 
+    /// The pixel clock the panel's refresh really follows, when it is off
+    /// the one asked for. 0 when it is the one asked for or the platform
+    /// cannot say. Not the clock a chip clocks pixels out with where the
+    /// lines are timed by another (the ESP32-P4: the DSI lanes' clock).
+    virtual uint32_t GetPixelClockHz() const { return 0; }
+
     /// Drives the backlight on `pin` with PWM at `hz`, off for now. False
     /// when the platform cannot; the display then switches the pin on and
     /// off.
@@ -120,8 +126,30 @@ public:
         (void)srcStridePixels;
         return false;
     }
-    /// Waits for the copy StartRowsCopy started, if one is going.
+    /// Waits for the copy StartRowsCopy or StartPartsCopy started, if one is
+    /// going.
     virtual void WaitRowsCopy() {}
+    /// A run of pixels for StartPartsCopy: `pixels` RGB565 pixels at `src`,
+    /// to go to (x, y) of a frame buffer.
+    struct RowPart
+    {
+        const uint8_t* src;
+        int32_t x;
+        int32_t y;
+        int32_t pixels;
+    };
+    /// Starts copying `count` runs of pixels, each from anywhere (a strip,
+    /// another frame buffer), into frame buffer `index`, as one copy going on
+    /// until WaitRowsCopy. Nothing may read or write the rows it copies to
+    /// before then. False, having started nothing, when the platform cannot
+    /// or they are too few to be worth it: the caller copies them itself.
+    virtual bool StartPartsCopy(int32_t index, const RowPart* parts, int32_t count)
+    {
+        (void)index;
+        (void)parts;
+        (void)count;
+        return false;
+    }
     /// Copies whole rows [y, y + rows) of frame buffer `from` into frame
     /// buffer `to`, and returns once they are there. False when the platform
     /// cannot: the caller copies them itself.

@@ -10,9 +10,41 @@ alongside one that has them.
 
 ## Unreleased
 
+### Added
+- **An AMOLED panel dims** (`PanelDisplay::SetBrightness`): its own
+  brightness, as a share of the panel's usual. `DsiDisplay`'s brightness is
+  now the engine's `IDisplay::SetBrightness`, so game code can dim either
+  without knowing which display it has.
+
 ### Changed
+- **Parts of rows go to the platform's copier too.** A strip that changed
+  only in part, and the parts of rows a frame buffer keeps from the frame
+  shown, were copied on the CPU; they are now gathered and handed over as
+  one copy (`IDsiPanel::StartPartsCopy`, with `RowPart`), the strip's
+  going on while the next strip is drawn. A panel without it is unchanged.
+- **A DSI display's strip buffers start on a cache line of their own**
+  (64 bytes), so a platform's hardware can draw into them: the ESP32-P4's
+  pixel accelerator refuses a target that shares a line with other memory.
 - Code moved off C idioms, with no change in behaviour: `()` in place of
   `(void)` in parameter lists, `std::size` in place of `sizeof` division.
+
+### Fixed
+- **A MIPI-DSI screen stays drawn with WiFi on.** Its strip buffers are taken
+  at start (`ReserveStripBuffers`), not at the first frame, after WiFi had
+  taken the internal memory.
+- **With three frame buffers no frame is drawn and never shown.** Drawing
+  never waits with three, so a game a little faster than the panel showed a
+  frame while the panel was still sending the one before the last, and the
+  last never reached the screen: a skip, once or twice a second, in anything
+  that moves. A frame is now shown once a refresh has started from the one
+  before it. Drawing still never waits, and a game slower than the panel
+  never waits at all.
+- **Frames are timed to the refresh the panel really gets.** A platform
+  whose refresh follows another pixel clock than the one asked for says
+  which (`IDsiPanel::GetPixelClockHz`), and the refresh period comes from
+  that. The ESP32-P4 does not: it divides its clock to 48 MHz for a 51 MHz
+  panel but times the lines from the clock asked for, so the Elecrow 9"
+  refreshes 55.9 times a second as its timing says (measured: 17 885 us).
 
 ## 0.50.1
 

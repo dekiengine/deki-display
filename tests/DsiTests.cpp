@@ -123,6 +123,7 @@ public:
         *lastUs = 1234;
         return true;
     }
+    uint32_t GetPixelClockHz() const override { return pixelClockHz; }
     bool StartBacklightPwm(int32_t pin, uint32_t hz, bool) override
     {
         pwmPin = pin;
@@ -149,8 +150,28 @@ public:
         ++rowCopies;
         return true;
     }
+    bool StartPartsCopy(int32_t index, const RowPart* parts, int32_t count) override
+    {
+        if (!copiesRows)
+        {
+            return false;
+        }
+        WaitRowsCopy();
+        pendingParts.assign(parts, parts + count);
+        pendingPartsIndex = index;
+        ++partCopies;
+        return true;
+    }
     void WaitRowsCopy() override
     {
+        const size_t rowWidth = m_Buffers[0].size() / static_cast<size_t>(height) / 2;
+        for (const RowPart& p : pendingParts)
+        {
+            std::memcpy(m_Buffers[static_cast<size_t>(pendingPartsIndex)].data() +
+                            (static_cast<size_t>(p.y) * rowWidth + static_cast<size_t>(p.x)) * 2,
+                        p.src, static_cast<size_t>(p.pixels) * 2);
+        }
+        pendingParts.clear();
         if (!pending.on)
         {
             return;
@@ -181,6 +202,10 @@ public:
         int32_t index = 0, y = 0, rows = 0;
         std::vector<uint8_t> unused;
     };
+    // started, and there only once waited for
+    std::vector<RowPart> pendingParts;
+    int32_t pendingPartsIndex = 0;
+    int partCopies = 0;
     bool copiesRows = false;
     int rowsBetween = 0;  // rows copied from one frame buffer into another
     int32_t height = 0;
@@ -190,6 +215,8 @@ public:
     int rowCopies = 0;
 
     bool hasPwm = true;
+    // as the platform makes it; 0: as asked
+    uint32_t pixelClockHz = 0;
     int32_t pwmPin = -1;
     uint32_t pwmHz = 0;
     std::vector<float> levels;
@@ -401,6 +428,25 @@ TEST_F(DsiTest, TheStartUpGoesOverTheLinkThenTheStreamStarts)
     EXPECT_EQ(Deki::Engine::GetInstance().GetDisplay(), nullptr);
 }
 
+TEST_F(DsiTest, FramesAreTimedToTheClockThePlatformMakes)
+{
+    // 51 MHz asked of a chip that divides 240 MHz by a whole number: 48 MHz,
+    // 52.6 refreshes a second instead of 55.9.
+    g_NextPanel = std::make_unique<FakeDsiPanel>(1024, 600, 3);
+    g_NextPanel->pixelClockHz = 48000000;
+    MipiDsi::SetFactory(&MakeFakePanel);
+    DsiPanelComponent c;
+    Configure(c);
+    c.frameBuffers = 3;
+    ASSERT_TRUE(RunSetup(c));
+
+    // asked as the board says
+    EXPECT_EQ(g_Config.pixelClockHz, 51000000u);
+    Deki::IDisplay* display = Deki::Engine::GetInstance().GetDisplay();
+    ASSERT_NE(display, nullptr);
+    EXPECT_EQ(display->GetRefreshPeriodUs(), 19000u);
+}
+
 TEST_F(DsiTest, AStartUpThatDoesNotReadIsRefused)
 {
     g_NextPanel = std::make_unique<FakeDsiPanel>(8, 4, 2);
@@ -479,7 +525,11 @@ TEST_F(DsiTest, WithThreeBuffersDrawingNeverWaits)
     g_Steps.clear();
     for (int frame = 0; frame < 9; ++frame)
     {
+        // A buffer to draw in is there at once; only showing the frame may
+        // wait, for the panel to take the one before.
+        const size_t waits = Of(Step::Wait).size();
         uint8_t* buffer = display.GetRenderBuffer(nullptr, nullptr);
+        EXPECT_EQ(Of(Step::Wait).size(), waits) << "frame " << frame;
         int32_t index = -1;
         for (int32_t i = 0; i < 3; ++i)
         {
@@ -498,6 +548,54 @@ TEST_F(DsiTest, WithThreeBuffersDrawingNeverWaits)
             panel.Refresh();
         }
     }
+}
+
+// With three buffers a frame the panel has not started sending would be
+// replaced by the next one shown: that one waits for the refresh that takes
+// it. Every frame shown is then one the panel sends.
+TEST_F(DsiTest, WithThreeBuffersAFrameIsNotReplacedBeforeThePanelTakesIt)
+{
+    FakeDsiPanel panel(8, 4, 3);
+    DsiDisplay display(panel, 8, 4, 16667);
+    ASSERT_TRUE(display.Start({}));
+    g_Steps.clear();
+
+    // The first is shown at once: the panel is on the frame before it.
+    uint8_t* buffer = display.GetRenderBuffer(nullptr, nullptr);
+    display.Present(buffer, 8, 4, Deki::ColorFormat::RGB565);
+    EXPECT_TRUE(Of(Step::Wait).empty());
+    const int32_t first = panel.shown;
+    ASSERT_NE(panel.sending, first);
+
+    // The second is drawn without waiting, and shown only once a refresh
+    // has started from the first.
+    buffer = display.GetRenderBuffer(nullptr, nullptr);
+    EXPECT_TRUE(Of(Step::Wait).empty());
+    display.Present(buffer, 8, 4, Deki::ColorFormat::RGB565);
+    const std::vector<Step> steps = g_Steps;
+    size_t waitAt = steps.size(), secondShowAt = steps.size();
+    int shows = 0;
+    for (size_t i = 0; i < steps.size(); ++i)
+    {
+        if (steps[i].kind == Step::Wait && waitAt == steps.size())
+        {
+            waitAt = i;
+        }
+        if (steps[i].kind == Step::Show && ++shows == 2)
+        {
+            secondShowAt = i;
+        }
+    }
+    ASSERT_LT(waitAt, steps.size());
+    ASSERT_LT(secondShowAt, steps.size());
+    EXPECT_LT(waitAt, secondShowAt);
+    EXPECT_EQ(Of(Step::Wait).size(), 1u);
+
+    // One the panel took on its own in the meantime is not waited for.
+    g_Steps.clear();
+    panel.Refresh();
+    buffer = display.GetRenderBuffer(nullptr, nullptr);
+    display.Present(buffer, 8, 4, Deki::ColorFormat::RGB565);
     EXPECT_TRUE(Of(Step::Wait).empty());
 }
 
@@ -745,9 +843,11 @@ TEST_F(DsiTest, AFrameDrawnInPartCopiesOnlyTheRowsItsBufferMissed)
         EXPECT_EQ(ShownRow(panel, display, 2), 0x22) << f;
         EXPECT_EQ(ShownRow(panel, display, 3), 0x30 + f) << f;
     }
-    // At most a buffer the warm-up did not reach, once (3 rows). Copying every
-    // row not drawn would be 3 a frame: 18.
-    EXPECT_LE(panel.rowsBetween, 3);
+    // Each of the two buffers not shown after the warm-up, once (3 rows
+    // each: frames go round all three buffers, and those two were drawn
+    // before the last whole frame). Copying every row not drawn would be 3
+    // a frame: 18.
+    EXPECT_LE(panel.rowsBetween, 2 * 3);
 
     // The top strip changes once; the buffers drawn after it, which missed
     // it, get its two rows from the frame shown, and no more.
@@ -828,9 +928,13 @@ TEST_F(DsiTest, PartsOfStripsCopyOnlyWhatTheirBufferMissed)
         part(0x30 + f, 2, 5);
         expectRows(0x22, 2, 5, 0x30 + f, 0x22, "the same part");
     }
-    // At most once the two rows above, into a buffer the warm-up did not
-    // reach. Copying the strip's rows each frame, as before, was 2 a frame.
-    EXPECT_LE(panel.rowsBetween, 2) << "nothing copied between buffers but once";
+    // At most once the two rows above into each of the two buffers not
+    // shown after the warm-up. Copying the strip's rows each frame, as
+    // before, was 2 a frame: 12.
+    EXPECT_LE(panel.rowsBetween, 2 * 2) << "nothing copied between buffers but once each";
+    // The parts went to the platform, a strip's rows as one copy.
+    EXPECT_GE(panel.partCopies, 6);
+    EXPECT_LE(panel.partCopies, 6 + 2);
 
     // Moved right: the columns it left keep its last value in every buffer.
     for (int f = 0; f < 4; ++f)

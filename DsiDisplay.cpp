@@ -104,35 +104,61 @@ void DsiDisplay::Shutdown()
 
 void DsiDisplay::FreeStripBuffers()
 {
-    for (uint8_t*& b : m_StripBuffers)
+    for (int i = 0; i < 2; ++i)
     {
-        if (b)
+        if (m_StripMemory[i])
         {
-            Deki::Memory::Free(b);
-            b = nullptr;
+            Deki::Memory::Free(m_StripMemory[i]);
         }
+        m_StripMemory[i] = nullptr;
+        m_StripBuffers[i] = nullptr;
     }
     m_StripBytes = 0;
 }
 
+void DsiDisplay::ReserveStripBuffers(size_t bytes)
+{
+    if (m_StripsOn)
+    {
+        EnsureStripBuffers(bytes);
+    }
+}
+
 uint8_t* DsiDisplay::GetStripBuffer(size_t bytes)
 {
-    if (!m_StripsOn)
+    if (!m_StripsOn || !EnsureStripBuffers(bytes))
     {
         return nullptr;
     }
+    // The other one: its copy into the frame was waited for before this
+    // one's started (one copy at a time), so it is free.
+    uint8_t* b = m_StripBuffers[m_NextStrip];
+    m_NextStrip ^= 1;
+    return b;
+}
+
+bool DsiDisplay::EnsureStripBuffers(size_t bytes)
+{
     if (bytes > m_StripBytes)
     {
         // Not tried again at a size they could not be had at.
         if (m_StripsFailed != 0 && bytes >= m_StripsFailed)
         {
-            return nullptr;
+            return false;
         }
         // Both, at the size asked, in internal RAM a DMA reads.
         m_Panel.WaitRowsCopy();
         FreeStripBuffers();
-        m_StripBuffers[0] = static_cast<uint8_t*>(Deki::Memory::AllocateDma(bytes, Deki::Memory::Internal));
-        m_StripBuffers[1] = static_cast<uint8_t*>(Deki::Memory::AllocateDma(bytes, Deki::Memory::Internal));
+        // Each on 64-byte lines of its own (m_StripMemory).
+        constexpr size_t kLine = 64;
+        const size_t whole = ((bytes + kLine - 1) & ~(kLine - 1)) + kLine;
+        for (int i = 0; i < 2; ++i)
+        {
+            m_StripMemory[i] = static_cast<uint8_t*>(Deki::Memory::AllocateDma(whole, Deki::Memory::Internal));
+            const uintptr_t at = reinterpret_cast<uintptr_t>(m_StripMemory[i]);
+            m_StripBuffers[i] =
+                m_StripMemory[i] ? reinterpret_cast<uint8_t*>((at + kLine - 1) & ~(kLine - 1)) : nullptr;
+        }
         if (!m_StripBuffers[0] || !m_StripBuffers[1])
         {
             FreeStripBuffers();
@@ -141,15 +167,11 @@ uint8_t* DsiDisplay::GetStripBuffer(size_t bytes)
                              "renderer's own buffer and copied on the CPU. Lower strips (the Rendering settings' "
                              "strip height) fit",
                              static_cast<unsigned>(bytes));
-            return nullptr;
+            return false;
         }
         m_StripBytes = bytes;
     }
-    // The other one: its copy into the frame was waited for before this
-    // one's started (one copy at a time), so it is free.
-    uint8_t* b = m_StripBuffers[m_NextStrip];
-    m_NextStrip ^= 1;
-    return b;
+    return true;
 }
 
 void DsiDisplay::CopyRowsNow(int32_t index, int32_t y, int32_t rows, const uint8_t* src, int32_t stride)
@@ -182,6 +204,51 @@ void DsiDisplay::KeepShownRows(int32_t index, int32_t y, int32_t rows)
                     m_Panel.GetFrameBuffer(m_Shown) + static_cast<size_t>(y) * rowBytes,
                     static_cast<size_t>(rows) * rowBytes);
     }
+}
+
+namespace
+{
+// Parts gathered before they are copied together: a strip's rows and what
+// lies between them, or a screen's worth of kept parts in a few copies.
+constexpr size_t kPartsTogether = 128;
+}
+
+void DsiDisplay::AddPart(int32_t index, const uint8_t* src, int32_t x, int32_t y, int32_t pixels)
+{
+    if (pixels <= 0)
+    {
+        return;
+    }
+    if (m_Parts.size() >= kPartsTogether)
+    {
+        CopyParts(index, false);
+    }
+    m_Parts.push_back(IDsiPanel::RowPart{ src, x, y, pixels });
+}
+
+void DsiDisplay::CopyParts(int32_t index, bool leftRunning)
+{
+    if (m_Parts.empty())
+    {
+        return;
+    }
+    m_Panel.WaitRowsCopy();
+    if (m_Panel.StartPartsCopy(index, m_Parts.data(), static_cast<int32_t>(m_Parts.size())))
+    {
+        if (!leftRunning)
+        {
+            m_Panel.WaitRowsCopy();
+        }
+    }
+    else
+    {
+        uint8_t* fb = m_Panel.GetFrameBuffer(index);
+        for (const IDsiPanel::RowPart& p : m_Parts)
+        {
+            std::memcpy(fb + (static_cast<size_t>(p.y) * m_Width + p.x) * 2, p.src, static_cast<size_t>(p.pixels) * 2);
+        }
+    }
+    m_Parts.clear();
 }
 
 void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
@@ -226,18 +293,13 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
         return;
     }
     {
-        // Part of it: what changed, on the CPU. The rest of its rows come from
-        // the frame shown at EndStrips, where this buffer does not hold them.
+        // Part of it: what changed, its rows copied together (in the
+        // background from a lent buffer, as whole rows are). The rest of
+        // its rows come from the frame shown at EndStrips, where this
+        // buffer does not hold them.
         m_Panel.WaitRowsCopy();
-        uint8_t* fb = m_Panel.GetFrameBuffer(m_Assembling);
         const int32_t x0 = std::max<int32_t>(0, c.left);
         const int32_t x1 = std::min<int32_t>(m_Width, c.right);
-        for (int32_t y = y0; y < y1; ++y)
-        {
-            std::memcpy(fb + (static_cast<size_t>(y) * m_Width + x0) * 2,
-                        s.pixels + (static_cast<size_t>(y - top) * s.stride + x0) * 2,
-                        static_cast<size_t>(x1 - x0) * 2);
-        }
         // A row may get several parts of a frame, apart: its span then runs
         // across both, so what lies between, not drawn, is brought from the
         // frame shown now where this buffer holds it stale.
@@ -245,6 +307,7 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
         const uint8_t* shown = m_Assembling != m_Shown ? m_Panel.GetFrameBuffer(m_Shown) : nullptr;
         for (int32_t y = y0; y < y1; ++y)
         {
+            AddPart(m_Assembling, s.pixels + (static_cast<size_t>(y - top) * s.stride + x0) * 2, x0, y, x1 - x0);
             Span& d = m_Drawn[static_cast<size_t>(y)];
             if (d.Empty())
             {
@@ -257,11 +320,11 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
             const int32_t l = std::max(gap.left, old.left), r = std::min(gap.right, old.right);
             if (shown && r > l)
             {
-                const size_t at = (static_cast<size_t>(y) * m_Width + l) * 2;
-                std::memcpy(fb + at, shown + at, static_cast<size_t>(r - l) * 2);
+                AddPart(m_Assembling, shown + (static_cast<size_t>(y) * m_Width + l) * 2, l, y, r - l);
             }
             d = Span{ std::min(d.left, x0), std::max(d.right, x1) };
         }
+        CopyParts(m_Assembling, lent);
     }
 }
 
@@ -273,6 +336,35 @@ void DsiDisplay::SayLate()
         DEKI_LOG_WARNING("DsiDisplay: the panel did not finish a refresh within %u ms; frames are drawn without "
                          "waiting for it and may tear",
                          static_cast<unsigned>(m_Options.refreshTimeoutMs));
+    }
+}
+
+void DsiDisplay::WaitForLastFrameTaken()
+{
+    // With two buffers a frame waits for one to draw in, and that is this
+    // wait. With three there is always one to draw in, so a game a little
+    // faster than the panel would show a frame while the panel is still
+    // sending the one before the last: the last is then never on screen, a
+    // frame drawn and not seen and a skip in anything that moves. So the
+    // frame is drawn without waiting, and shown once a refresh has started
+    // from the last one. A game slower than the panel never waits here.
+    if (!m_Started || m_Panel.GetFrameBufferCount() < 3)
+    {
+        return;
+    }
+    for (int attempt = 0; attempt < 2; ++attempt)
+    {
+        const uint32_t busy = m_Panel.GetBusyMask();
+        if ((busy & (busy - 1)) == 0)
+        {
+            // one buffer: the panel is sending the frame shown last
+            return;
+        }
+        if (!m_Panel.WaitRefresh(m_Options.refreshTimeoutMs))
+        {
+            SayLate();
+            return;
+        }
     }
 }
 
@@ -369,6 +461,7 @@ void DsiDisplay::Present(const uint8_t* framebuffer, int width, int height, Deki
         std::memcpy(m_Panel.GetFrameBuffer(index), framebuffer, bytes);
     }
 
+    WaitForLastFrameTaken();
     m_Panel.Show(index);
     MarkShown(index, nullptr);
     m_Lent = -1;
@@ -385,6 +478,7 @@ void DsiDisplay::EndStrips()
     // does not already hold as shown.
     KeepStaleParts(m_Assembling);
     m_Panel.WaitRowsCopy();
+    WaitForLastFrameTaken();
     m_Panel.Show(m_Assembling);
     MarkShown(m_Assembling, m_Drawn.data());
     m_Assembling = -1;
@@ -398,16 +492,14 @@ void DsiDisplay::KeepStaleParts(int32_t index)
         return;
     }
     const std::vector<Span>& stale = m_Stale[Slot(index)];
-    uint8_t* const to = m_Panel.GetFrameBuffer(index);
     const uint8_t* const from = m_Panel.GetFrameBuffer(m_Shown);
     const size_t rowBytes = static_cast<size_t>(m_Width) * 2;
+    // Parts of rows are gathered and copied together; whole rows, as they
+    // come. They never cover the same pixels.
     auto piece = [&](int32_t y, int32_t left, int32_t right)
     {
-        if (right > left)
-        {
-            const size_t at = static_cast<size_t>(y) * rowBytes + static_cast<size_t>(left) * 2;
-            std::memcpy(to + at, from + at, static_cast<size_t>(right - left) * 2);
-        }
+        AddPart(index, from + static_cast<size_t>(y) * rowBytes + static_cast<size_t>(left) * 2, left, y,
+                right - left);
     };
     int32_t run = -1;  // the first of the whole rows waiting to be copied together
     for (int32_t y = 0; y <= m_Height; ++y)
@@ -440,6 +532,7 @@ void DsiDisplay::KeepStaleParts(int32_t index)
             piece(y, std::max(s.left, d.right), s.right);
         }
     }
+    CopyParts(index, false);
 }
 
 void DsiDisplay::MarkShown(int32_t index, const Span* drawn)

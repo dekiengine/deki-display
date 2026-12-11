@@ -861,6 +861,7 @@ uint8_t* PanelDisplay::GetRenderBuffer(int32_t* width, int32_t* height)
 
 void PanelDisplay::SetBacklight(bool on)
 {
+    m_LightOn = on;
     DekiGpio::IDekiGPIO* gpio = DekiGpio::DekiGPIO::GetCurrent();
     if (gpio && m_Options.backlightPin >= 0)
     {
@@ -869,10 +870,25 @@ void PanelDisplay::SetBacklight(bool on)
     }
     // No backlight (an AMOLED): the panel's own brightness, set between
     // presents since it goes over the panel's bus.
-    if (m_Initialized && m_Controller.HasBrightness())
+    if (HasBrightness())
     {
         WaitForPresents();
-        m_Controller.SetBrightness(on ? m_Controller.GetInfo().onBrightness : 0);
+        m_Controller.SetBrightness(
+            on ? static_cast<uint8_t>(m_Controller.GetInfo().onBrightness * m_Brightness + 0.5f) : 0);
+    }
+}
+
+bool PanelDisplay::HasBrightness() const
+{
+    return m_Initialized && m_Options.backlightPin < 0 && m_Controller.HasBrightness();
+}
+
+void PanelDisplay::SetBrightness(float brightness)
+{
+    m_Brightness = brightness < 0.0f ? 0.0f : (brightness > 1.0f ? 1.0f : brightness);
+    if (m_LightOn && HasBrightness())
+    {
+        SetBacklight(true);
     }
 }
 

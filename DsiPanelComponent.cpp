@@ -138,6 +138,15 @@ void DsiPanelComponent::Setup(SetupCallback onComplete)
                   static_cast<int>(panelWidth), static_cast<int>(panelHeight), static_cast<int>(dataLanes),
                   dataLanes == 1 ? "" : "s", static_cast<int>(laneMbps), static_cast<int>(pixelClockHz / 1000000),
                   init.empty() ? "no" : "the board's", static_cast<unsigned>(init.size()));
+    // Frames are timed to the refresh the panel really gets: one timed to
+    // a faster clock than the platform made is drawn and never shown.
+    const uint32_t realHz = started->panel->GetPixelClockHz();
+    if (realHz != 0 && realHz != config.pixelClockHz)
+    {
+        DEKI_LOG_INFO("DsiPanelComponent: the platform makes the pixel clock %u kHz, not %u kHz",
+                      static_cast<unsigned>(realHz / 1000), static_cast<unsigned>(config.pixelClockHz / 1000));
+        config.pixelClockHz = realHz;
+    }
     for (const InitStep& step : init)
     {
         if (!started->panel->Command(step.cmd, step.params.data(), step.params.size()))
