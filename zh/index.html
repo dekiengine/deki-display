@@ -48,7 +48,7 @@ window.addEventListener('load', function () {
 <body>
 <div class="deki-bar">
   <a class="deki-brand" href="https://dekiengine.com/zh/" aria-label="Deki">
-    <!-- The Deki icon and wordmark, as on the site (hugo-dekiengine/layouts/partials/deki-logo.html),
+    <!-- The Deki icon and wordmark, as on the site (deki-web/layouts/partials/deki-logo.html),
          from deki-brand's icon/deki-icon.svg and logo/deki-wordmark-on-dark.svg. It stays still:
          every link here loads a whole page. -->
     <svg class="deki-icon" aria-hidden="true" focusable="false" viewBox="6 4 94 94"><g><path d="M20 16 L44 34 L68 34 L92 16 L92 94 L20 94 Z M14 10 L38 28 L44 34 L20 16 Z M38 28 L62 28 L68 34 L44 34 Z M62 28 L86 10 L92 16 L68 34 Z M92 16 L92 94 L86 88 L86 10 Z M92 94 L20 94 L14 88 L86 88 Z M14 88 L14 10 L20 16 L20 94 Z" fill="#2B85C4" stroke="#2B85C4" stroke-width="6" stroke-linejoin="round"/><path d="M14 10 L38 28 H62 L86 10 V88 H14 Z" fill="#3BC3FF" stroke="#3BC3FF" stroke-width="6" stroke-linejoin="round"/><path d="M26 40 H74 Q78 40 78 44 V72 Q78 76 74 76 H26 Q22 76 22 72 V44 Q22 40 26 40 Z" fill="#0A0B0D"/><path d="M34 48 h8 v16 h-8 Z M58 48 h8 v16 h-8 Z" fill="#3BC3FF" fill-rule="evenodd"/></g></svg>
@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.50.1</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.60.0</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 自己的显示库。驱动大多数爱好者开发板使用的屏幕，读取它们的触摸，并完整地发送每一帧。</p>
-<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.50.1 · 需要引擎 0.50.1 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
+<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.60.0 · 需要引擎 0.50.1 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
 <p>使用 <span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> 或通过包管理器安装。引擎自身的组件和 C++ API 见 <a href="https://dekiengine.github.io/docs/zh/">Deki 文档</a>。</p>
 <p>在编辑器中显示为 **Display**。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -353,57 +353,50 @@ TouchPanelComponent</h2>
 更新日志</h1>
 <p>更新日志为英文。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.50.1</h2>
-<p>Needs deki-rendering 0.50.1.</p>
+0.60.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
-Changed</h2>
-<ul>
-<li><span class="tt">minEngine</span> 0.50.1: built against engine 0.50.1. A build of this package from before does not load and is rebuilt.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-Fixed</h2>
-<ul>
-<li><b>A full first scene no longer leaves the board almost no DMA memory.</b> PanelDisplay made its bands (15 KB of internal RAM on a T-Deck) on the first frame, after the first scene had loaded. A scene with many objects had by then filled internal RAM down to the 16 KB kept for drivers, and the bands took most of that: 1.1 KB was left for SD-card transfers and audio. The bands are now made before any scene loads: when rendering says frames are whole, or at start-up on a panel that does not wait for its refresh (every frame goes through the bands there).</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-0.50.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
-Fixed</h2>
-<ul>
-<li>PanelDisplay builds where the C++ library has no threads (a Raspberry Pi Pico build: Arm's arm-none-eabi library is built for one). Its lock and wake-ups are <span class="tt">PanelSync.h</span>'s, which do nothing there; with no present worker on such a platform, frames are sent as they are drawn.</li>
-<li>A GT911 set to pulse its INT line for each report (rising or falling edge, in its 0x804D switch) missed touches: the driver read a report only while INT was low, and a pulse comes and goes between two frames. It now reads how INT is set at start-up: held at a level, it reads while INT says a report waits (low or high, as set); pulsing, it reads the status every frame, as without INT. A controller whose setting cannot be read is read as before.</li>
-</ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Added</h2>
 <ul>
-<li><span class="tt">DsiPanelComponent</span> and <span class="tt">DsiDisplay</span>: MIPI-DSI panels in video mode. The game draws into a frame buffer the panel is not reading and Present shows it from the next refresh: no copy, no tearing. With two buffers each frame waits for the refresh still sending the other; with three (<span class="tt">frameBuffers</span>) there is always one free and it never waits, for a frame's memory more (on the Elecrow 9" that took Tiny Farm from 18.7 to 26.2 fps). The panel's start-up (&lt;tt&gt;initSequence&lt;/tt&gt;), link and video timing are
-  set in the boot scene. The platform gives the panel through &lt;tt&gt;MipiDsi&lt;/tt&gt;'s
-  factory (deki-esp32-integration does on the ESP32-P4). Runs on the Elecrow
-  CrowPanel Advanced 9".</li>
-<li>A DSI panel's backlight can be driven with PWM (<span class="tt">blPwmHz</span>, <span class="tt">blBrightness</span>; <span class="tt">DsiDisplay::SetBrightness</span>) where the platform has it, on and off otherwise.</li>
-<li><span class="tt">TouchPanelComponent</span> lays touch over a DSI panel too, at its size.</li>
-<li>A DSI panel can take frames in strips (<span class="tt">drawInStrips</span>, off by default): each strip is drawn in one of two buffers in internal RAM and copied into the frame being put together while the next is drawn, by the platform's DMA where it has one (<span class="tt">IDsiPanel::StartRowsCopy</span>); rows no strip brought come from the frame shown before. For frame buffers in PSRAM. On the Elecrow 9" (ESP32-P4, strips drawn on both cores) Tiny Farm runs at 60 fps
-  in strips of 28 rows with the panel at 55 MHz, against 44.2 in whole
-  frames. A frame redrawn in parts (the project's &lt;tt&gt;redrawChanges&lt;/tt&gt;) copies
-  from the frame shown only the rows its buffer does not already hold, those
-  the frames since it was last drawn changed, not every row it did not draw:
-  a frame changing a few rows no longer costs a whole frame's copy. It takes
-  part of a strip as it is (&lt;tt&gt;SendsPartOfAStrip&lt;/tt&gt;), so only what changed is
-  drawn, not the strip's whole rows; each buffer keeps which columns of each
-  row it holds stale, and copies from the frame shown only those the frame
-  did not draw itself: a widget animating in one place copies nothing. A row
-  may get several parts of a frame; what lies between them comes from the
-  frame shown.
+<li><b>An AMOLED panel dims</b> (<span class="tt">PanelDisplay::SetBrightness</span>): its own brightness, as a share of the panel's usual. <span class="tt">DsiDisplay</span>'s brightness is now the engine's <span class="tt">IDisplay::SetBrightness</span>, so game code can dim either without knowing which display it has.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+Changed</h2>
+<ul>
+<li><b>Parts of rows go to the platform's copier too.</b> A strip that changed only in part, and the parts of rows a frame buffer keeps from the frame shown, were copied on the CPU; they are now gathered and handed over as one copy (<span class="tt">IDsiPanel::StartPartsCopy</span>, with <span class="tt">RowPart</span>), the strip's going on while the next strip is drawn. A panel without it is unchanged.</li>
+<li><b>A DSI display's strip buffers start on a cache line of their own</b> (64 bytes), so a platform's hardware can draw into them: the ESP32-P4's pixel accelerator refuses a target that shares a line with other memory.</li>
+<li>Code moved off C idioms, with no change in behaviour: <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists, <span class="tt">std::size</span> in place of <span class="tt">sizeof</span> division.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+Fixed</h2>
+<ul>
+<li><b>A MIPI-DSI screen stays drawn with WiFi on.</b> Its strip buffers are taken at start (<span class="tt">ReserveStripBuffers</span>), not at the first frame, after WiFi had taken the internal memory.</li>
+<li><b>With three frame buffers no frame is drawn and never shown.</b> Drawing never waits with three, so a game a little faster than the panel showed a frame while the panel was still sending the one before the last, and the last never reached the screen: a skip, once or twice a second, in anything that moves. A frame is now shown once a refresh has started from the one before it. Drawing still never waits, and a game slower than the panel never waits at all.</li>
+<li><b>Frames are timed to the refresh the panel really gets.</b> A platform whose refresh follows another pixel clock than the one asked for says which (<span class="tt">IDsiPanel::GetPixelClockHz</span>), and the refresh period comes from that. The ESP32-P4 does not: it divides its clock to 48 MHz for a 51 MHz panel but times the lines from the clock asked for, so the Elecrow 9"
+  refreshes 55.9 times a second as its timing says (measured: 17 885 us).
 
-@subsection autotoc_md6 Changed
-- &lt;tt&gt;minEngine&lt;/tt&gt; 0.50.0: uses what is new in engine 0.50.0, so an older editor keeps
-  this package's previous version.
+@subsection autotoc_md4 0.50.1
+
+Needs deki-rendering 0.50.1.
+
+@subsection autotoc_md5 Changed
+- &lt;tt&gt;minEngine&lt;/tt&gt; 0.50.1: built against engine 0.50.1. A build of this package
+  from before does not load and is rebuilt.
+
+@subsection autotoc_md6 Fixed
+- &lt;strong&gt;A full first scene no longer leaves the board almost no DMA memory.&lt;/strong&gt;
+  PanelDisplay made its bands (15 KB of internal RAM on a T-Deck) on the
+  first frame, after the first scene had loaded. A scene with many objects
+  had by then filled internal RAM down to the 16 KB kept for drivers, and
+  the bands took most of that: 1.1 KB was left for SD-card transfers and
+  audio. The bands are now made before any scene loads: when rendering says
+  frames are whole, or at start-up on a panel that does not wait for its
+  refresh (every frame goes through the bands there).
 
 更早的版本：&lt;a href="<a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md</a>" &gt;CHANGELOG.md&lt;/a&gt;
 
 &lt;hr&gt;
 
-由包的反射数据生成（引擎 0.50.1）。属性名就是场景文件中使用的键。重命名后会保留别名（&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;兼容性</li>
+由包的反射数据生成（引擎 0.60.0）。属性名就是场景文件中使用的键。重命名后会保留别名（&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;兼容性</li>
 </ul>
 <p>）。 </p>
 </div></div><!-- PageDoc -->
