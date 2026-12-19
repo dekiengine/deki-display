@@ -8,6 +8,13 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Changed
+- **DSI panels move a sliding page** from the frame they show into the next
+  one (`MovePixels`), with two frame buffers or more, so the renderer draws
+  only the edge that comes into view.
+
 ## 0.60.0
 
 ### Added

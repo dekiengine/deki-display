@@ -114,6 +114,12 @@ public:
     // Part of a strip goes into the frame buffer as it is: only that is drawn,
     // and the rest comes from the frame shown, as far as it is not there yet.
     bool SendsPartOfAStrip() const override { return true; }
+    /// With a second frame buffer: a frame is put together in one the panel
+    /// is not showing, so a block is copied there from the one it shows.
+    bool MovesPixels() const override;
+    /// Begins the next frame with `dest` copied from the frame shown, from
+    /// (dx, dy) before it, by the panel's own copier where it has one.
+    bool MovePixels(const Deki::Rect& dest, int32_t dx, int32_t dy) override;
     /// Shows the frame the strips were put together into: the last strip's
     /// copy finished, and the rows none brought from the frame shown before.
     void EndStrips() override;

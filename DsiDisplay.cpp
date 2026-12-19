@@ -251,6 +251,47 @@ void DsiDisplay::CopyParts(int32_t index, bool leftRunning)
     m_Parts.clear();
 }
 
+bool DsiDisplay::MovesPixels() const
+{
+    return m_Started && m_StripsOn && m_Panel.GetFrameBufferCount() > 1;
+}
+
+bool DsiDisplay::MovePixels(const Deki::Rect& dest, int32_t dx, int32_t dy)
+{
+    // Only as a frame's first step, and from a frame that is whole: the one
+    // shown, into another.
+    if (!MovesPixels() || m_Assembling >= 0)
+    {
+        return false;
+    }
+    const int32_t x0 = dest.left, x1 = dest.right;
+    if (x0 < 0 || x1 > m_Width || x1 <= x0 || dest.top < 0 || dest.bottom > m_Height || dest.bottom <= dest.top ||
+        x0 - dx < 0 || x1 - dx > m_Width || dest.top - dy < 0 || dest.bottom - dy > m_Height)
+    {
+        return false;
+    }
+    const int32_t into = FreeBuffer();
+    if (into == m_Shown)
+    {
+        return false;
+    }
+    m_Assembling = into;
+    std::fill(m_Drawn.begin(), m_Drawn.end(), Span{});
+    // Its rows in one copy, left running while the renderer draws the first
+    // strip: every later copy into the frame waits for the one before it.
+    const uint8_t* const shown = m_Panel.GetFrameBuffer(m_Shown);
+    m_Panel.WaitRowsCopy();
+    m_Parts.clear();
+    for (int32_t y = dest.top; y < dest.bottom; ++y)
+    {
+        m_Parts.push_back(IDsiPanel::RowPart{
+            shown + (static_cast<size_t>(y - dy) * m_Width + static_cast<size_t>(x0 - dx)) * 2, x0, y, x1 - x0 });
+        m_Drawn[static_cast<size_t>(y)] = Span{ x0, x1 };
+    }
+    CopyParts(m_Assembling, true);
+    return true;
+}
+
 void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
 {
     if (!m_Started || !m_StripsOn || !s.pixels || s.format != Deki::ColorFormat::RGB565)

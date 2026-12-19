@@ -1128,6 +1128,196 @@ TEST_F(DsiTest, FramesOfRandomPartsAlwaysShowThePicture)
     }
 }
 
+// A block that only moved (a page sliding in): its pixels come from the
+// frame shown, moved, into the next one; strips drawn after it lie over it,
+// and what neither brought comes from the frame shown as before. Frames of
+// random moves and changes, with two and three buffers, copied by the
+// platform or by the CPU: the picture shown is always the one meant.
+TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
+{
+    constexpr int32_t W = 24, H = 12, kStrip = 3;
+    for (int kind = 0; kind < 4; ++kind)
+    {
+        const bool byPlatform = (kind & 1) != 0;
+        const int32_t buffers = (kind & 2) != 0 ? 2 : 3;
+        FakeDsiPanel panel(W, H, buffers);
+        panel.copiesRows = byPlatform;
+        DsiDisplay display(panel, W, H, 16667);
+        DsiDisplay::Options options;
+        options.strips = true;
+        ASSERT_TRUE(display.Start(options));
+        ASSERT_TRUE(display.MovesPixels());
+        std::vector<uint8_t> picture(static_cast<size_t>(W) * H, 0x10);
+        uint32_t seed = 777u + static_cast<uint32_t>(kind) * 31u;
+        auto rnd = [&](int n)
+        {
+            seed = seed * 1103515245u + 12345u;
+            return static_cast<int>((seed >> 16) % static_cast<uint32_t>(n));
+        };
+        auto send = [&](const Deki::Rect& part, int32_t top, bool& first)
+        {
+            uint8_t* buffer = display.GetStripBuffer(static_cast<size_t>(W) * kStrip * 2);
+            ASSERT_NE(buffer, nullptr);
+            // what it held before
+            std::memset(buffer, 0xEE, static_cast<size_t>(W) * kStrip * 2);
+            for (int32_t y = part.top; y < part.bottom; ++y)
+            {
+                for (int32_t x = part.left; x < part.right; ++x)
+                {
+                    const uint8_t v = picture[static_cast<size_t>(y) * W + x];
+                    buffer[(static_cast<size_t>(y - top) * W + x) * 2] = v;
+                    buffer[(static_cast<size_t>(y - top) * W + x) * 2 + 1] = v;
+                }
+            }
+            DekiRendering::ScanStrip strip;
+            strip.pixels = buffer;
+            strip.stride = W;
+            strip.strip = Deki::Rect{ 0, top, W, top + kStrip };
+            strip.changed = part;
+            strip.firstOfFrame = first;
+            first = false;
+            display.PresentStrip(strip);
+        };
+        // The first frame whole, every pixel its own value.
+        for (int32_t i = 0; i < W * H; ++i)
+        {
+            picture[static_cast<size_t>(i)] = static_cast<uint8_t>(1 + (i * 7) % 250);
+        }
+        bool first = true;
+        for (int32_t top = 0; top < H; top += kStrip)
+        {
+            send(Deki::Rect{ 0, top, W, top + kStrip }, top, first);
+        }
+        display.EndStrips();
+        int moves = 0;
+        for (int frame = 0; frame < 600; ++frame)
+        {
+            panel.Refresh();
+            first = true;
+            // Most frames a block moves: any rect, from anywhere it fits.
+            if (rnd(4) != 0)
+            {
+                const int32_t w = 2 + rnd(W - 2), h = 1 + rnd(H - 1);
+                const Deki::Rect dest{ rnd(W - w + 1), rnd(H - h + 1), 0, 0 };
+                const Deki::Rect to{ dest.left, dest.top, dest.left + w, dest.top + h };
+                const int32_t fromX = rnd(W - w + 1), fromY = rnd(H - h + 1);
+                ASSERT_TRUE(display.MovePixels(to, to.left - fromX, to.top - fromY)) << "frame " << frame;
+                std::vector<uint8_t> was = picture;
+                for (int32_t y = 0; y < h; ++y)
+                {
+                    for (int32_t x = 0; x < w; ++x)
+                    {
+                        picture[static_cast<size_t>(to.top + y) * W + to.left + x] =
+                            was[static_cast<size_t>(fromY + y) * W + fromX + x];
+                    }
+                }
+                first = false;
+                ++moves;
+                // Not twice in a frame, nor once strips have begun.
+                EXPECT_FALSE(display.MovePixels(to, 0, 0));
+            }
+            // And up to two changes, drawn after it.
+            std::vector<Deki::Rect> changes;
+            const int n = rnd(3);
+            for (int c = 0; c < n; ++c)
+            {
+                const int32_t x0 = rnd(W), y0 = rnd(H);
+                const Deki::Rect r{ x0, y0, std::min(W, x0 + 1 + rnd(W / 2)), std::min(H, y0 + 1 + rnd(4)) };
+                const uint8_t v = static_cast<uint8_t>(0x20 + rnd(200));
+                for (int32_t y = r.top; y < r.bottom; ++y)
+                {
+                    for (int32_t x = r.left; x < r.right; ++x)
+                    {
+                        picture[static_cast<size_t>(y) * W + x] = v;
+                    }
+                }
+                changes.push_back(r);
+            }
+            const bool begun = !first;
+            for (int32_t top = 0; top < H; top += kStrip)
+            {
+                std::vector<Deki::Rect> parts;
+                for (const Deki::Rect& r : changes)
+                {
+                    const Deki::Rect c{ r.left, std::max(r.top, top), r.right, std::min(r.bottom, top + kStrip) };
+                    if (c.bottom > c.top)
+                    {
+                        parts.push_back(c);
+                    }
+                }
+                std::sort(parts.begin(), parts.end(),
+                          [](const Deki::Rect& a, const Deki::Rect& b) { return a.left < b.left; });
+                std::vector<Deki::Rect> merged;
+                for (const Deki::Rect& c : parts)
+                {
+                    if (!merged.empty() && c.left <= merged.back().right)
+                    {
+                        Deki::Rect& m = merged.back();
+                        m = Deki::Rect{ m.left, std::min(m.top, c.top), std::max(m.right, c.right),
+                                        std::max(m.bottom, c.bottom) };
+                    }
+                    else
+                    {
+                        merged.push_back(c);
+                    }
+                }
+                for (const Deki::Rect& part : merged)
+                {
+                    send(part, top, first);
+                }
+            }
+            if (begun || !first)
+            {
+                display.EndStrips();
+            }
+            const uint8_t* shown = panel.GetFrameBuffer(display.GetShownIndex());
+            int wrong = 0;
+            for (int32_t i = 0; i < W * H; ++i)
+            {
+                wrong += shown[i * 2] != picture[static_cast<size_t>(i)] ? 1 : 0;
+            }
+            ASSERT_EQ(wrong, 0) << "frame " << frame << ", " << buffers << " buffers"
+                                << (byPlatform ? ", copied by the platform" : "");
+        }
+        EXPECT_GT(moves, 300);
+        display.Shutdown();
+    }
+}
+
+// Nowhere to move from: one frame buffer is drawn while it is shown, and a
+// block that would be read from outside the screen is refused.
+TEST_F(DsiTest, ABlockIsNotMovedWithOneBufferOrFromOutsideTheScreen)
+{
+    constexpr int32_t W = 24, H = 12;
+    {
+        FakeDsiPanel panel(W, H, 1);
+        DsiDisplay display(panel, W, H, 16667);
+        DsiDisplay::Options options;
+        options.strips = true;
+        ASSERT_TRUE(display.Start(options));
+        EXPECT_FALSE(display.MovesPixels());
+        EXPECT_FALSE(display.MovePixels(Deki::Rect{ 4, 2, 12, 8 }, 1, 0));
+        display.Shutdown();
+    }
+    FakeDsiPanel panel(W, H, 3);
+    DsiDisplay display(panel, W, H, 16667);
+    DsiDisplay::Options options;
+    options.strips = true;
+    ASSERT_TRUE(display.Start(options));
+    EXPECT_FALSE(display.MovePixels(Deki::Rect{ 0, 0, 8, 8 }, 1, 0));
+    EXPECT_FALSE(display.MovePixels(Deki::Rect{ 16, 0, 24, 8 }, -1, 0));
+    EXPECT_FALSE(display.MovePixels(Deki::Rect{ 0, 0, 8, 8 }, 0, 1));
+    EXPECT_FALSE(display.MovePixels(Deki::Rect{ 0, 4, 8, 12 }, 0, -1));
+    EXPECT_FALSE(display.MovePixels(Deki::Rect{ 0, 0, 25, 8 }, 0, 0));
+    EXPECT_FALSE(display.MovePixels(Deki::Rect{ 4, 4, 4, 8 }, 0, 0));
+    // One that fits begins the frame, shown at EndStrips with no strip sent.
+    const int32_t before = display.GetShownIndex();
+    EXPECT_TRUE(display.MovePixels(Deki::Rect{ 0, 0, 8, 8 }, -1, -1));
+    display.EndStrips();
+    EXPECT_NE(display.GetShownIndex(), before);
+    display.Shutdown();
+}
+
 TEST_F(DsiTest, WithoutStripsTheDisplayLendsNoStripBuffers)
 {
     FakeDsiPanel panel(8, 4, 2);
