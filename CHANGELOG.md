@@ -8,7 +8,7 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
-## Unreleased
+## 0.70.0
 
 ### Changed
 - **DSI panels move a sliding page** from the frame they show into the next
