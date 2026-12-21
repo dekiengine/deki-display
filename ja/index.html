@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.60.1</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.70.0</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 独自のディスプレイライブラリ。趣味のボードでよく使われる画面を動かし、タッチを読み、どのフレームも丸ごと送ります。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新リリース: 0.60.0 · エンジン 0.50.1 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-spi/ja/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/ja/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/ja/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a></p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新リリース: 0.70.0 · エンジン 0.50.1 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-spi/ja/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/ja/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/ja/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>Display</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -353,20 +353,27 @@ TouchPanelComponent</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.60.0</h2>
+0.70.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Changed</h2>
+<ul>
+<li><b>DSI panels move a sliding page</b> from the frame they show into the next one (<span class="tt">MovePixels</span>), with two frame buffers or more, so the renderer draws only the edge that comes into view.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.60.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>An AMOLED panel dims</b> (<span class="tt">PanelDisplay::SetBrightness</span>): its own brightness, as a share of the panel's usual. <span class="tt">DsiDisplay</span>'s brightness is now the engine's <span class="tt">IDisplay::SetBrightness</span>, so game code can dim either without knowing which display it has.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md4"></a>
 Changed</h2>
 <ul>
 <li><b>Parts of rows go to the platform's copier too.</b> A strip that changed only in part, and the parts of rows a frame buffer keeps from the frame shown, were copied on the CPU; they are now gathered and handed over as one copy (<span class="tt">IDsiPanel::StartPartsCopy</span>, with <span class="tt">RowPart</span>), the strip's going on while the next strip is drawn. A panel without it is unchanged.</li>
 <li><b>A DSI display's strip buffers start on a cache line of their own</b> (64 bytes), so a platform's hardware can draw into them: the ESP32-P4's pixel accelerator refuses a target that shares a line with other memory.</li>
 <li>Code moved off C idioms, with no change in behaviour: <span class="tt">()</span> in place of <span class="tt">(void)</span> in parameter lists, <span class="tt">std::size</span> in place of <span class="tt">sizeof</span> division.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md5"></a>
 Fixed</h2>
 <ul>
 <li><b>A MIPI-DSI screen stays drawn with WiFi on.</b> Its strip buffers are taken at start (<span class="tt">ReserveStripBuffers</span>), not at the first frame, after WiFi had taken the internal memory.</li>
@@ -374,29 +381,11 @@ Fixed</h2>
 <li><b>Frames are timed to the refresh the panel really gets.</b> A platform whose refresh follows another pixel clock than the one asked for says which (<span class="tt">IDsiPanel::GetPixelClockHz</span>), and the refresh period comes from that. The ESP32-P4 does not: it divides its clock to 48 MHz for a 51 MHz panel but times the lines from the clock asked for, so the Elecrow 9"
   refreshes 55.9 times a second as its timing says (measured: 17 885 us).
 
-@subsection autotoc_md4 0.50.1
-
-Needs deki-rendering 0.50.1.
-
-@subsection autotoc_md5 Changed
-- &lt;tt&gt;minEngine&lt;/tt&gt; 0.50.1: built against engine 0.50.1. A build of this package
-  from before does not load and is rebuilt.
-
-@subsection autotoc_md6 Fixed
-- &lt;strong&gt;A full first scene no longer leaves the board almost no DMA memory.&lt;/strong&gt;
-  PanelDisplay made its bands (15 KB of internal RAM on a T-Deck) on the
-  first frame, after the first scene had loaded. A scene with many objects
-  had by then filled internal RAM down to the 16 KB kept for drivers, and
-  the bands took most of that: 1.1 KB was left for SD-card transfers and
-  audio. The bands are now made before any scene loads: when rendering says
-  frames are whole, or at start-up on a panel that does not wait for its
-  refresh (every frame goes through the bands there).
-
 それ以前のリリース: &lt;a href="<a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md</a>" &gt;CHANGELOG.md&lt;/a&gt;
 
 &lt;hr&gt;
 
-パッケージのリフレクションデータから生成しています (エンジン 0.60.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;互換性</li>
+パッケージのリフレクションデータから生成しています (エンジン 0.70.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (&lt;a href="<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md</a>" &gt;互換性</li>
 </ul>
 <p>)。 </p>
 </div></div><!-- PageDoc -->
