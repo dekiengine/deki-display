@@ -1201,14 +1201,35 @@ TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
                 const Deki::Rect dest{ rnd(W - w + 1), rnd(H - h + 1), 0, 0 };
                 const Deki::Rect to{ dest.left, dest.top, dest.left + w, dest.top + h };
                 const int32_t fromX = rnd(W - w + 1), fromY = rnd(H - h + 1);
-                ASSERT_TRUE(display.MovePixels(to, to.left - fromX, to.top - fromY)) << "frame " << frame;
-                std::vector<uint8_t> was = picture;
-                for (int32_t y = 0; y < h; ++y)
+                const int32_t dx = to.left - fromX, dy = to.top - fromY;
+                std::vector<Deki::Rect> blocks{ to };
+                if (rnd(2) == 0)
                 {
-                    for (int32_t x = 0; x < w; ++x)
+                    ASSERT_TRUE(display.MovePixels(to, dx, dy)) << "frame " << frame;
+                }
+                else
+                {
+                    // Or several, all by the same, some over one another and
+                    // some apart in a row.
+                    for (int more = rnd(6); more > 0; --more)
                     {
-                        picture[static_cast<size_t>(to.top + y) * W + to.left + x] =
-                            was[static_cast<size_t>(fromY + y) * W + fromX + x];
+                        const int32_t left = std::max(0, dx) + rnd(W - std::abs(dx));
+                        const int32_t top = std::max(0, dy) + rnd(H - std::abs(dy));
+                        blocks.push_back(Deki::Rect{ left, top, std::min(left + 1 + rnd(5), W + std::min(0, dx)),
+                                                     std::min(top + 1 + rnd(5), H + std::min(0, dy)) });
+                    }
+                    ASSERT_TRUE(display.MoveBlocks(blocks.data(), static_cast<int32_t>(blocks.size()), dx, dy))
+                        << "frame " << frame;
+                }
+                std::vector<uint8_t> was = picture;
+                for (const Deki::Rect& b : blocks)
+                {
+                    for (int32_t y = b.top; y < b.bottom; ++y)
+                    {
+                        for (int32_t x = b.left; x < b.right; ++x)
+                        {
+                            picture[static_cast<size_t>(y) * W + x] = was[static_cast<size_t>(y - dy) * W + x - dx];
+                        }
                     }
                 }
                 first = false;

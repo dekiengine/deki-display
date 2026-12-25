@@ -8,6 +8,12 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **DSI panels move several blocks in one frame** (`MoveBlocks`): the tiles
+  or rows of a list that scrolls, copied together from the frame shown.
+
 ## 0.70.0
 
 ### Changed

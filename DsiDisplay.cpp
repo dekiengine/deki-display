@@ -211,6 +211,9 @@ namespace
 // Parts gathered before they are copied together: a strip's rows and what
 // lies between them, or a screen's worth of kept parts in a few copies.
 constexpr size_t kPartsTogether = 128;
+// Of blocks that moved: a whole screen's rows go as one copy, which runs on
+// while the renderer draws. In several, each would be waited for.
+constexpr size_t kMovedPartsTogether = 1024;
 }
 
 void DsiDisplay::AddPart(int32_t index, const uint8_t* src, int32_t x, int32_t y, int32_t pixels)
@@ -258,17 +261,29 @@ bool DsiDisplay::MovesPixels() const
 
 bool DsiDisplay::MovePixels(const Deki::Rect& dest, int32_t dx, int32_t dy)
 {
+    return MoveBlocks(&dest, 1, dx, dy);
+}
+
+bool DsiDisplay::MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, int32_t dy)
+{
     // Only as a frame's first step, and from a frame that is whole: the one
     // shown, into another.
-    if (!MovesPixels() || m_Assembling >= 0)
+    if (!MovesPixels() || m_Assembling >= 0 || !dests || count <= 0)
     {
         return false;
     }
-    const int32_t x0 = dest.left, x1 = dest.right;
-    if (x0 < 0 || x1 > m_Width || x1 <= x0 || dest.top < 0 || dest.bottom > m_Height || dest.bottom <= dest.top ||
-        x0 - dx < 0 || x1 - dx > m_Width || dest.top - dy < 0 || dest.bottom - dy > m_Height)
+    int32_t top = m_Height, bottom = 0;
+    for (int32_t i = 0; i < count; ++i)
     {
-        return false;
+        const Deki::Rect& d = dests[i];
+        if (d.left < 0 || d.right > m_Width || d.right <= d.left || d.top < 0 || d.bottom > m_Height ||
+            d.bottom <= d.top || d.left - dx < 0 || d.right - dx > m_Width || d.top - dy < 0 ||
+            d.bottom - dy > m_Height)
+        {
+            return false;
+        }
+        top = std::min(top, d.top);
+        bottom = std::max(bottom, d.bottom);
     }
     const int32_t into = FreeBuffer();
     if (into == m_Shown)
@@ -277,18 +292,67 @@ bool DsiDisplay::MovePixels(const Deki::Rect& dest, int32_t dx, int32_t dy)
     }
     m_Assembling = into;
     std::fill(m_Drawn.begin(), m_Drawn.end(), Span{});
-    // Its rows in one copy, left running while the renderer draws the first
-    // strip: every later copy into the frame waits for the one before it.
+    // The rows in one copy, left running while the renderer draws the first
+    // strip: every later copy into the frame waits for the one before it. The
+    // parts of a row do not overlap, so they may be copied in any order.
     const uint8_t* const shown = m_Panel.GetFrameBuffer(m_Shown);
+    const std::vector<Span>& stale = m_Stale[Slot(into)];
     m_Panel.WaitRowsCopy();
     m_Parts.clear();
-    for (int32_t y = dest.top; y < dest.bottom; ++y)
+    auto add = [&](const uint8_t* src, int32_t x, int32_t y, int32_t pixels)
     {
-        m_Parts.push_back(IDsiPanel::RowPart{
-            shown + (static_cast<size_t>(y - dy) * m_Width + static_cast<size_t>(x0 - dx)) * 2, x0, y, x1 - x0 });
-        m_Drawn[static_cast<size_t>(y)] = Span{ x0, x1 };
+        if (m_Parts.size() >= kMovedPartsTogether)
+        {
+            CopyParts(into, false);
+        }
+        m_Parts.push_back(IDsiPanel::RowPart{ src, x, y, pixels });
+    };
+    for (int32_t y = top; y < bottom; ++y)
+    {
+        m_RowBlocks.clear();
+        for (int32_t i = 0; i < count; ++i)
+        {
+            const Deki::Rect& d = dests[i];
+            if (y < d.top || y >= d.bottom)
+            {
+                continue;
+            }
+            const Span block{ d.left, d.right };
+            m_RowBlocks.insert(std::upper_bound(m_RowBlocks.begin(), m_RowBlocks.end(), block,
+                                                [](const Span& a, const Span& b) { return a.left < b.left; }),
+                               block);
+        }
+        if (m_RowBlocks.empty())
+        {
+            continue;
+        }
+        const uint8_t* const here = shown + static_cast<size_t>(y) * m_Width * 2;
+        const uint8_t* const from = shown + static_cast<size_t>(y - dy) * m_Width * 2;
+        const Span old = stale[static_cast<size_t>(y)];
+        const int32_t left = m_RowBlocks.front().left;
+        int32_t right = left;
+        for (size_t i = 0; i < m_RowBlocks.size();)
+        {
+            // Blocks that overlap or touch are one part.
+            Span part = m_RowBlocks[i++];
+            while (i < m_RowBlocks.size() && m_RowBlocks[i].left <= part.right)
+            {
+                part.right = std::max(part.right, m_RowBlocks[i++].right);
+            }
+            // What lies between two, not drawn, is brought from the frame
+            // shown where this buffer holds it stale: the row counts as drawn
+            // from the first to the last.
+            const int32_t l = std::max(right, old.left), r = std::min(part.left, old.right);
+            if (r > l && part.left > left)
+            {
+                add(here + static_cast<size_t>(l) * 2, l, y, r - l);
+            }
+            add(from + static_cast<size_t>(part.left - dx) * 2, part.left, y, part.right - part.left);
+            right = part.right;
+        }
+        m_Drawn[static_cast<size_t>(y)] = Span{ left, right };
     }
-    CopyParts(m_Assembling, true);
+    CopyParts(into, true);
     return true;
 }
 

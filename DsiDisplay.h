@@ -120,6 +120,8 @@ public:
     /// Begins the next frame with `dest` copied from the frame shown, from
     /// (dx, dy) before it, by the panel's own copier where it has one.
     bool MovePixels(const Deki::Rect& dest, int32_t dx, int32_t dy) override;
+    /// The same for several blocks at once: the rows of a list that scrolls.
+    bool MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, int32_t dy) override;
     /// Shows the frame the strips were put together into: the last strip's
     /// copy finished, and the rows none brought from the frame shown before.
     void EndStrips() override;
@@ -188,6 +190,8 @@ private:
     // a row got to the last, the stale columns between them brought from the
     // frame shown.
     std::vector<Span> m_Drawn;
+    // MoveBlocks': what the blocks cover of one row, left to right
+    std::vector<Span> m_RowBlocks;
     // For each frame buffer, the columns of each row it holds that may differ
     // from the frame shown last. A frame drawn in part copies from the one
     // shown only these, less what it drew itself. (With three buffers a
