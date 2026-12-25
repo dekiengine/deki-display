@@ -196,6 +196,21 @@ public:
         rowsBetween += rows;
         return true;
     }
+    bool CopyOut(int32_t from, int32_t x, int32_t y, int32_t pixels, int32_t rows, uint8_t* dst,
+                 size_t dstStride) override
+    {
+        if (!copiesRows)
+        {
+            return false;
+        }
+        const size_t rowBytes = m_Buffers[0].size() / static_cast<size_t>(height);
+        for (int32_t r = 0; r < rows; ++r)
+        {
+            std::memcpy(dst + r * dstStride, m_Buffers[static_cast<size_t>(from)].data() + (y + r) * rowBytes + x * 2,
+                        static_cast<size_t>(pixels) * 2);
+        }
+        return true;
+    }
     struct Pending
     {
         bool on = false;
@@ -1194,6 +1209,29 @@ TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
         {
             panel.Refresh();
             first = true;
+            // What a strip may start from: the frame shown, whatever has
+            // been put into the next one.
+            const std::vector<uint8_t> onScreen = picture;
+            auto readsShown = [&]()
+            {
+                const int32_t w = 1 + rnd(W), h = 1 + rnd(kStrip);
+                const int32_t x0 = rnd(W - w + 1), y0 = rnd(H - h + 1);
+                std::vector<uint8_t> into(static_cast<size_t>(W) * h * 2, 0xEE);
+                EXPECT_TRUE(
+                    display.ReadShown(Deki::Rect{ x0, y0, x0 + w, y0 + h }, into.data(), static_cast<size_t>(W) * 2));
+                int wrong = 0;
+                for (int32_t y = 0; y < h; ++y)
+                {
+                    for (int32_t x = 0; x < W; ++x)
+                    {
+                        const uint8_t want =
+                            x < w ? onScreen[static_cast<size_t>(y0 + y) * W + x0 + x] : uint8_t{ 0xEE };
+                        wrong += into[(static_cast<size_t>(y) * W + x) * 2] != want ? 1 : 0;
+                    }
+                }
+                return wrong == 0;
+            };
+            EXPECT_TRUE(readsShown()) << "frame " << frame;
             // Most frames a block moves: any rect, from anywhere it fits.
             if (rnd(4) != 0)
             {
@@ -1287,6 +1325,7 @@ TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
                     send(part, top, first);
                 }
             }
+            EXPECT_TRUE(readsShown()) << "after the strips, frame " << frame;
             if (begun || !first)
             {
                 display.EndStrips();

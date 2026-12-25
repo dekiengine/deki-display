@@ -161,6 +161,22 @@ public:
         (void)rows;
         return false;
     }
+    /// Copies `rows` runs of `pixels` RGB565 pixels of frame buffer `from`,
+    /// the first at (x, y), to `dst`, `dstStride` bytes apart, and returns
+    /// once they are there. False when the platform cannot: the caller copies
+    /// them itself.
+    virtual bool CopyOut(int32_t from, int32_t x, int32_t y, int32_t pixels, int32_t rows, uint8_t* dst,
+                         size_t dstStride)
+    {
+        (void)from;
+        (void)x;
+        (void)y;
+        (void)pixels;
+        (void)rows;
+        (void)dst;
+        (void)dstStride;
+        return false;
+    }
 };
 
 /// Makes MIPI-DSI panels: the platform package registers a factory, and

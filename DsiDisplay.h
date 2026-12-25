@@ -122,6 +122,9 @@ public:
     bool MovePixels(const Deki::Rect& dest, int32_t dx, int32_t dy) override;
     /// The same for several blocks at once: the rows of a list that scrolls.
     bool MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, int32_t dy) override;
+    /// With a second frame buffer: the frame shown stays whole while the next
+    /// one is put together, so a strip can start from its pixels.
+    bool ReadShown(const Deki::Rect& part, uint8_t* into, size_t strideBytes) override;
     /// Shows the frame the strips were put together into: the last strip's
     /// copy finished, and the rows none brought from the frame shown before.
     void EndStrips() override;

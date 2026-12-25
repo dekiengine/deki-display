@@ -356,6 +356,30 @@ bool DsiDisplay::MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, 
     return true;
 }
 
+bool DsiDisplay::ReadShown(const Deki::Rect& part, uint8_t* into, size_t strideBytes)
+{
+    if (!MovesPixels() || !into || m_Assembling == m_Shown || part.left < 0 || part.top < 0 || part.right > m_Width ||
+        part.bottom > m_Height || part.right <= part.left || part.bottom <= part.top)
+    {
+        return false;
+    }
+    m_Panel.WaitRowsCopy();
+    const int32_t pixels = part.right - part.left;
+    const int32_t rows = part.bottom - part.top;
+    if (m_Panel.CopyOut(m_Shown, part.left, part.top, pixels, rows, into, strideBytes))
+    {
+        return true;
+    }
+    const uint8_t* const shown = m_Panel.GetFrameBuffer(m_Shown);
+    for (int32_t y = 0; y < rows; ++y)
+    {
+        std::memcpy(into + static_cast<size_t>(y) * strideBytes,
+                    shown + (static_cast<size_t>(part.top + y) * m_Width + part.left) * 2,
+                    static_cast<size_t>(pixels) * 2);
+    }
+    return true;
+}
+
 void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
 {
     if (!m_Started || !m_StripsOn || !s.pixels || s.format != Deki::ColorFormat::RGB565)

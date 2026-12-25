@@ -13,6 +13,8 @@ alongside one that has them.
 ### Added
 - **DSI panels move several blocks in one frame** (`MoveBlocks`): the tiles
   or rows of a list that scrolls, copied together from the frame shown.
+- **DSI panels hand back the frame they show** (`ReadShown`), so a popup is
+  drawn over it instead of over a page drawn again.
 
 ## 0.70.0
 
