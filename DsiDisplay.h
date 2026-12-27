@@ -35,6 +35,11 @@ namespace DekiDisplay
 /// platform's DMA where it has one, StartRowsCopy). Present then shows that
 /// frame; rows no strip brought (nothing changed there) come from the frame
 /// shown before it.
+///
+/// On a 24-bit panel (IDsiPanel::Is24Bit) the game draws in RGB888. The frame
+/// buffers hold the same pixels blue first, so none is lent to the game: what
+/// it draws is swapped as it is copied in. Drawing in strips is much the
+/// better way there; a whole frame is swapped from PSRAM to PSRAM.
 class DEKI_DISPLAY_API DsiDisplay : public Deki::IDisplay, public DekiRendering::IScanOrderedDisplay
 {
 public:
@@ -74,12 +79,16 @@ public:
     /// first.
     void Present(const uint8_t* framebuffer, int width, int height, Deki::ColorFormat format) override;
     void GetDisplaySize(int32_t* width, int32_t* height) const override;
-    Deki::ColorFormat GetColorFormat() const override { return Deki::ColorFormat::RGB565; }
+    /// RGB565, or RGB888 on a 24-bit panel.
+    Deki::ColorFormat GetColorFormat() const override
+    {
+        return m_24Bit ? Deki::ColorFormat::RGB888 : Deki::ColorFormat::RGB565;
+    }
     bool IsInitialized() const override { return m_Started; }
     void RequestFullRefresh() override {}
     bool ProcessEvents() override { return true; }
     /// A buffer the panel is not reading (waiting for one with two buffers),
-    /// the same one until the next Present.
+    /// the same one until the next Present. Null on a 24-bit panel.
     uint8_t* GetRenderBuffer(int32_t* width, int32_t* height) override;
     void SetBacklight(bool on) override;
     /// The backlight's brightness, 0 to 1, from now on; with a PWM backlight
@@ -143,6 +152,11 @@ private:
     // Copies whole rows [y, y + rows) of `src` (rows `stride` pixels apart)
     // into frame buffer `index`, by the platform or on the CPU, and waits.
     void CopyRowsNow(int32_t index, int32_t y, int32_t rows, const uint8_t* src, int32_t stride);
+    // For a 24-bit panel: `rows` runs of `pixels` drawn pixels into frame
+    // buffer `index` from (x, y), swapped, by the platform or on the CPU;
+    // left running if it can be and `leftRunning`.
+    void CopySwapped(int32_t index, int32_t x, int32_t y, int32_t pixels, int32_t rows, const uint8_t* src,
+                     int32_t stride, bool leftRunning);
     // Rows [y, y + rows) of the frame shown last, into frame buffer `index`.
     void KeepShownRows(int32_t index, int32_t y, int32_t rows);
     // Parts of rows for frame buffer `index`, gathered and copied together
@@ -159,6 +173,10 @@ private:
     int32_t m_Width = 0;
     int32_t m_Height = 0;
     uint32_t m_RefreshUs = 0;
+    // The panel's frame buffers hold 24 bits a pixel, blue first.
+    bool m_24Bit = false;
+    // Bytes a pixel takes, in the frame buffers and as drawn.
+    size_t m_PixelBytes = 2;
     Options m_Options;
     bool m_Started = false;
     bool m_Pwm = false;        // the backlight is the platform's PWM

@@ -193,5 +193,12 @@
     "Vertical front porch, in lines": "수직 프런트 포치(라인)",
     "Vertical sync pulse, in lines": "수직 동기 펄스(라인)",
     "Vsync Pulse": "수직 동기 펄스",
-    "Width in pixels": "너비(픽셀)"
+    "Width in pixels": "너비(픽셀)",
+    "Hdmi Display Component": "HDMI 디스플레이 컴포넌트",
+    "Resolution": "해상도",
+    "Size1280x720": "1280x720",
+    "Size800x600": "800x600",
+    "Shows the game on an HDMI monitor, through an LT8912B bridge on the chip's MIPI-DSI link.": "칩의 MIPI-DSI 링크에 연결된 LT8912B 브리지를 통해 게임을 HDMI 모니터에 표시합니다.",
+    "The picture's size, 60 times a second. The platform's screen size should be the same, so the editor shows what the monitor will": "초당 60번 보내는 화면의 크기입니다. 에디터가 모니터와 같은 화면을 보여 주도록 플랫폼의 화면 크기도 같게 설정하세요",
+    "The I2C port the bridge is on (an I2C Bus component must start that port before this one)": "브리지가 연결된 I2C 포트 (이 컴포넌트보다 먼저 I2C Bus 컴포넌트가 해당 포트를 시작해야 합니다)"
 }

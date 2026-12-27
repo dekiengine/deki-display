@@ -30,6 +30,15 @@
       ]
     },
     {
+      "id": "hdmi",
+      "displayName": "HDMI Display",
+      "buildDefine": "DEKI_FEATURE_DISPLAY_HDMI",
+      "defaultEnabled": true,
+      "componentTypes": [
+        "HdmiDisplayComponent"
+      ]
+    },
+    {
       "id": "touch",
       "displayName": "Touch Panel",
       "buildDefine": "DEKI_FEATURE_DISPLAY_TOUCH",

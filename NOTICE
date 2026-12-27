@@ -9,7 +9,12 @@ LovyanGFX (https://github.com/lovyan03/LovyanGFX), v1.2.29
   Used: the panel controllers' start-up tables and MADCTL tables, the
   rotation and offset arithmetic, the window encoding and the reset timing
   (Controllers.cpp, PanelController.cpp). LovyanGFX's own licence file
-  follows in full, with the licences of the libraries it derives from.
+  follows in full, below, with the licences of the libraries it derives from.
+
+esp_lcd_lt8912b (https://github.com/espressif/esp-bsp)
+  Copyright 2023-2024 Espressif Systems (Shanghai) CO LTD
+  License: Apache License 2.0 (this package's own, in LICENSE)
+  Used: the LT8912B's register values and their order (Lt8912b.cpp).
 
 ----------------------------------------------------------------------------
 

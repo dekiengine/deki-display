@@ -11,8 +11,27 @@
 namespace DekiDisplay
 {
 
+namespace
+{
+// `pixels` pixels of 3 bytes from `src` to `dst`, red and blue swapped.
+void SwapRow(uint8_t* dst, const uint8_t* src, int32_t pixels)
+{
+    for (int32_t i = 0; i < pixels; ++i, dst += 3, src += 3)
+    {
+        dst[0] = src[2];
+        dst[1] = src[1];
+        dst[2] = src[0];
+    }
+}
+}  // namespace
+
 DsiDisplay::DsiDisplay(IDsiPanel& panel, int32_t width, int32_t height, uint32_t refreshPeriodUs)
-    : m_Panel(panel), m_Width(width), m_Height(height), m_RefreshUs(refreshPeriodUs)
+    : m_Panel(panel),
+      m_Width(width),
+      m_Height(height),
+      m_RefreshUs(refreshPeriodUs),
+      m_24Bit(panel.Is24Bit()),
+      m_PixelBytes(panel.Is24Bit() ? 3 : 2)
 {
 }
 
@@ -42,7 +61,7 @@ bool DsiDisplay::Start(const Options& options)
     }
 
     // Whatever the memory held at power-on: black before the light.
-    const size_t bytes = static_cast<size_t>(m_Width) * m_Height * 2;
+    const size_t bytes = static_cast<size_t>(m_Width) * m_Height * m_PixelBytes;
     for (int32_t i = 0; i < buffers; ++i)
     {
         if (uint8_t* fb = m_Panel.GetFrameBuffer(i))
@@ -71,9 +90,9 @@ bool DsiDisplay::Start(const Options& options)
         DekiRendering::RegisterScanOrderedDisplay(this, this);
     }
     SetBacklight(true);
-    DEKI_LOG_INFO("DsiDisplay: %dx%d RGB565, %d frame buffer%s, a refresh every %u us, backlight %s",
-                  static_cast<int>(m_Width), static_cast<int>(m_Height), static_cast<int>(buffers),
-                  buffers == 1 ? "" : "s", static_cast<unsigned>(m_RefreshUs),
+    DEKI_LOG_INFO("DsiDisplay: %dx%d %s, %d frame buffer%s, a refresh every %u us, backlight %s",
+                  static_cast<int>(m_Width), static_cast<int>(m_Height), m_24Bit ? "RGB888" : "RGB565",
+                  static_cast<int>(buffers), buffers == 1 ? "" : "s", static_cast<unsigned>(m_RefreshUs),
                   m_Pwm ? "PWM" : (options.backlightPin >= 0 ? "on/off" : "none"));
     return true;
 }
@@ -176,6 +195,11 @@ bool DsiDisplay::EnsureStripBuffers(size_t bytes)
 
 void DsiDisplay::CopyRowsNow(int32_t index, int32_t y, int32_t rows, const uint8_t* src, int32_t stride)
 {
+    if (m_24Bit)
+    {
+        CopySwapped(index, 0, y, m_Width, rows, src, stride, false);
+        return;
+    }
     m_Panel.WaitRowsCopy();
     if (m_Panel.StartRowsCopy(index, y, rows, src, stride))
     {
@@ -183,10 +207,29 @@ void DsiDisplay::CopyRowsNow(int32_t index, int32_t y, int32_t rows, const uint8
         return;
     }
     uint8_t* fb = m_Panel.GetFrameBuffer(index);
-    const size_t rowBytes = static_cast<size_t>(m_Width) * 2;
+    const size_t rowBytes = static_cast<size_t>(m_Width) * m_PixelBytes;
     for (int32_t r = 0; r < rows; ++r)
     {
         std::memcpy(fb + static_cast<size_t>(y + r) * rowBytes, src + static_cast<size_t>(r) * stride * 2, rowBytes);
+    }
+}
+
+void DsiDisplay::CopySwapped(int32_t index, int32_t x, int32_t y, int32_t pixels, int32_t rows, const uint8_t* src,
+                             int32_t stride, bool leftRunning)
+{
+    m_Panel.WaitRowsCopy();
+    if (m_Panel.StartSwappedCopy(index, x, y, pixels, rows, src, stride))
+    {
+        if (!leftRunning)
+        {
+            m_Panel.WaitRowsCopy();
+        }
+        return;
+    }
+    uint8_t* fb = m_Panel.GetFrameBuffer(index);
+    for (int32_t r = 0; r < rows; ++r)
+    {
+        SwapRow(fb + (static_cast<size_t>(y + r) * m_Width + x) * 3, src + static_cast<size_t>(r) * stride * 3, pixels);
     }
 }
 
@@ -199,7 +242,7 @@ void DsiDisplay::KeepShownRows(int32_t index, int32_t y, int32_t rows)
     m_Panel.WaitRowsCopy();
     if (!m_Panel.CopyRowsBetween(m_Shown, index, y, rows))
     {
-        const size_t rowBytes = static_cast<size_t>(m_Width) * 2;
+        const size_t rowBytes = static_cast<size_t>(m_Width) * m_PixelBytes;
         std::memcpy(m_Panel.GetFrameBuffer(index) + static_cast<size_t>(y) * rowBytes,
                     m_Panel.GetFrameBuffer(m_Shown) + static_cast<size_t>(y) * rowBytes,
                     static_cast<size_t>(rows) * rowBytes);
@@ -248,7 +291,8 @@ void DsiDisplay::CopyParts(int32_t index, bool leftRunning)
         uint8_t* fb = m_Panel.GetFrameBuffer(index);
         for (const IDsiPanel::RowPart& p : m_Parts)
         {
-            std::memcpy(fb + (static_cast<size_t>(p.y) * m_Width + p.x) * 2, p.src, static_cast<size_t>(p.pixels) * 2);
+            std::memcpy(fb + (static_cast<size_t>(p.y) * m_Width + p.x) * m_PixelBytes, p.src,
+                        static_cast<size_t>(p.pixels) * m_PixelBytes);
         }
     }
     m_Parts.clear();
@@ -326,8 +370,8 @@ bool DsiDisplay::MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, 
         {
             continue;
         }
-        const uint8_t* const here = shown + static_cast<size_t>(y) * m_Width * 2;
-        const uint8_t* const from = shown + static_cast<size_t>(y - dy) * m_Width * 2;
+        const uint8_t* const here = shown + static_cast<size_t>(y) * m_Width * m_PixelBytes;
+        const uint8_t* const from = shown + static_cast<size_t>(y - dy) * m_Width * m_PixelBytes;
         const Span old = stale[static_cast<size_t>(y)];
         const int32_t left = m_RowBlocks.front().left;
         int32_t right = left;
@@ -345,9 +389,9 @@ bool DsiDisplay::MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, 
             const int32_t l = std::max(right, old.left), r = std::min(part.left, old.right);
             if (r > l && part.left > left)
             {
-                add(here + static_cast<size_t>(l) * 2, l, y, r - l);
+                add(here + static_cast<size_t>(l) * m_PixelBytes, l, y, r - l);
             }
-            add(from + static_cast<size_t>(part.left - dx) * 2, part.left, y, part.right - part.left);
+            add(from + static_cast<size_t>(part.left - dx) * m_PixelBytes, part.left, y, part.right - part.left);
             right = part.right;
         }
         m_Drawn[static_cast<size_t>(y)] = Span{ left, right };
@@ -373,16 +417,23 @@ bool DsiDisplay::ReadShown(const Deki::Rect& part, uint8_t* into, size_t strideB
     const uint8_t* const shown = m_Panel.GetFrameBuffer(m_Shown);
     for (int32_t y = 0; y < rows; ++y)
     {
-        std::memcpy(into + static_cast<size_t>(y) * strideBytes,
-                    shown + (static_cast<size_t>(part.top + y) * m_Width + part.left) * 2,
-                    static_cast<size_t>(pixels) * 2);
+        uint8_t* const to = into + static_cast<size_t>(y) * strideBytes;
+        const uint8_t* const from = shown + (static_cast<size_t>(part.top + y) * m_Width + part.left) * m_PixelBytes;
+        if (m_24Bit)
+        {
+            SwapRow(to, from, pixels);
+        }
+        else
+        {
+            std::memcpy(to, from, static_cast<size_t>(pixels) * 2);
+        }
     }
     return true;
 }
 
 void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
 {
-    if (!m_Started || !m_StripsOn || !s.pixels || s.format != Deki::ColorFormat::RGB565)
+    if (!m_Started || !m_StripsOn || !s.pixels || s.format != GetColorFormat())
     {
         return;
     }
@@ -408,9 +459,13 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
         // draws the next strip in the other one; a buffer of the renderer's
         // own is reused at once, so copied now. The strip's other rows come
         // from the frame shown before, at Present.
-        const uint8_t* from = s.pixels + static_cast<size_t>(y0 - top) * s.stride * 2;
+        const uint8_t* from = s.pixels + static_cast<size_t>(y0 - top) * s.stride * m_PixelBytes;
         m_Panel.WaitRowsCopy();
-        if (!m_Panel.StartRowsCopy(m_Assembling, y0, y1 - y0, from, s.stride))
+        if (m_24Bit)
+        {
+            CopySwapped(m_Assembling, 0, y0, m_Width, y1 - y0, from, s.stride, lent);
+        }
+        else if (!m_Panel.StartRowsCopy(m_Assembling, y0, y1 - y0, from, s.stride))
         {
             CopyRowsNow(m_Assembling, y0, y1 - y0, from, s.stride);
         }
@@ -436,7 +491,12 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
         const uint8_t* shown = m_Assembling != m_Shown ? m_Panel.GetFrameBuffer(m_Shown) : nullptr;
         for (int32_t y = y0; y < y1; ++y)
         {
-            AddPart(m_Assembling, s.pixels + (static_cast<size_t>(y - top) * s.stride + x0) * 2, x0, y, x1 - x0);
+            // On a 24-bit panel what was drawn goes in on its own below,
+            // swapped; only what is kept is gathered here.
+            if (!m_24Bit)
+            {
+                AddPart(m_Assembling, s.pixels + (static_cast<size_t>(y - top) * s.stride + x0) * 2, x0, y, x1 - x0);
+            }
             Span& d = m_Drawn[static_cast<size_t>(y)];
             if (d.Empty())
             {
@@ -449,11 +509,16 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
             const int32_t l = std::max(gap.left, old.left), r = std::min(gap.right, old.right);
             if (shown && r > l)
             {
-                AddPart(m_Assembling, shown + (static_cast<size_t>(y) * m_Width + l) * 2, l, y, r - l);
+                AddPart(m_Assembling, shown + (static_cast<size_t>(y) * m_Width + l) * m_PixelBytes, l, y, r - l);
             }
             d = Span{ std::min(d.left, x0), std::max(d.right, x1) };
         }
-        CopyParts(m_Assembling, lent);
+        CopyParts(m_Assembling, lent && !m_24Bit);
+        if (m_24Bit)
+        {
+            CopySwapped(m_Assembling, x0, y0, x1 - x0, y1 - y0,
+                        s.pixels + (static_cast<size_t>(y0 - top) * s.stride + x0) * 3, s.stride, lent);
+        }
     }
 }
 
@@ -528,7 +593,8 @@ int32_t DsiDisplay::FreeBuffer()
 
 uint8_t* DsiDisplay::GetRenderBuffer(int32_t* width, int32_t* height)
 {
-    if (!m_Started)
+    // A 24-bit panel's buffers are blue first, and the game draws red first.
+    if (!m_Started || m_24Bit)
     {
         return nullptr;
     }
@@ -555,13 +621,14 @@ void DsiDisplay::Present(const uint8_t* framebuffer, int width, int height, Deki
         return;
     }
     EndStrips();  // a frame begun in strips is shown first, whole
-    if (width != m_Width || height != m_Height || format != Deki::ColorFormat::RGB565)
+    if (width != m_Width || height != m_Height || format != GetColorFormat())
     {
         if (!m_SaidFormat)
         {
             m_SaidFormat = true;
-            DEKI_LOG_ERROR("DsiDisplay: a %dx%d frame in format %d cannot be shown on the %dx%d RGB565 panel", width,
-                           height, static_cast<int>(format), static_cast<int>(m_Width), static_cast<int>(m_Height));
+            DEKI_LOG_ERROR("DsiDisplay: a %dx%d frame in format %d cannot be shown on the %dx%d %s panel", width,
+                           height, static_cast<int>(format), static_cast<int>(m_Width), static_cast<int>(m_Height),
+                           m_24Bit ? "RGB888" : "RGB565");
         }
         return;
     }
@@ -580,14 +647,21 @@ void DsiDisplay::Present(const uint8_t* framebuffer, int width, int height, Deki
         // Drawn in a buffer of the game's own (it did not take the one lent
         // to it): copied into a free one.
         index = m_Lent >= 0 ? m_Lent : FreeBuffer();
-        const size_t bytes = static_cast<size_t>(m_Width) * m_Height * 2;
+        const size_t bytes = static_cast<size_t>(m_Width) * m_Height * m_PixelBytes;
         if (!m_SaidCopying)
         {
             m_SaidCopying = true;
             DEKI_LOG_INFO("DsiDisplay: the game draws into a buffer of its own, so each frame is copied (%u bytes)",
                           static_cast<unsigned>(bytes));
         }
-        std::memcpy(m_Panel.GetFrameBuffer(index), framebuffer, bytes);
+        if (m_24Bit)
+        {
+            CopySwapped(index, 0, 0, m_Width, m_Height, framebuffer, m_Width, false);
+        }
+        else
+        {
+            std::memcpy(m_Panel.GetFrameBuffer(index), framebuffer, bytes);
+        }
     }
 
     WaitForLastFrameTaken();
@@ -622,12 +696,12 @@ void DsiDisplay::KeepStaleParts(int32_t index)
     }
     const std::vector<Span>& stale = m_Stale[Slot(index)];
     const uint8_t* const from = m_Panel.GetFrameBuffer(m_Shown);
-    const size_t rowBytes = static_cast<size_t>(m_Width) * 2;
+    const size_t rowBytes = static_cast<size_t>(m_Width) * m_PixelBytes;
     // Parts of rows are gathered and copied together; whole rows, as they
     // come. They never cover the same pixels.
     auto piece = [&](int32_t y, int32_t left, int32_t right)
     {
-        AddPart(index, from + static_cast<size_t>(y) * rowBytes + static_cast<size_t>(left) * 2, left, y,
+        AddPart(index, from + static_cast<size_t>(y) * rowBytes + static_cast<size_t>(left) * m_PixelBytes, left, y,
                 right - left);
     };
     int32_t run = -1;  // the first of the whole rows waiting to be copied together

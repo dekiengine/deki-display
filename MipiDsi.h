@@ -40,6 +40,16 @@ struct DsiPanelConfig
     /// never waits. 1 saves the memory, and frames tear.
     uint8_t frameBuffers = 2;
 
+    /// Send 24 bits a pixel, from frame buffers of 24 bits a pixel
+    /// (IDsiPanel::Is24Bit), rather than 16. An HDMI bridge takes nothing
+    /// else.
+    bool pixels24Bit = false;
+
+    /// Keep the lanes in high-speed mode through the blanking, where they
+    /// otherwise drop to low power each line. An HDMI bridge that makes its
+    /// clock from the DSI lanes' needs it.
+    bool highSpeedBlanking = false;
+
     /// The time one refresh takes at this timing, 0 when it is not set.
     uint32_t RefreshPeriodUs() const
     {
@@ -54,7 +64,8 @@ struct DsiPanelConfig
 };
 
 /// A MIPI-DSI panel as the platform drives it: commands over the DSI link,
-/// then a video stream from frame buffers the platform holds, in RGB565.
+/// then a video stream from frame buffers the platform holds: in RGB565, or in
+/// 24 bits a pixel, blue in the first byte (Is24Bit), as DSI sends them.
 class IDsiPanel
 {
 public:
@@ -68,7 +79,12 @@ public:
     virtual bool Start() = 0;
 
     virtual int32_t GetFrameBufferCount() const = 0;
-    /// Frame buffer `index`, width * height RGB565 pixels.
+    /// The frame buffers hold 3 bytes a pixel, in the order blue, green, red.
+    /// ColorFormat::RGB888, which the game draws in then, is red first: what
+    /// it drew is swapped on its way in (StartSwappedCopy), and what is read
+    /// back is swapped again.
+    virtual bool Is24Bit() const { return false; }
+    /// Frame buffer `index`, width * height pixels.
     virtual uint8_t* GetFrameBuffer(int32_t index) const = 0;
 
     /// Shows frame buffer `index` from the next refresh on, once what the
@@ -116,7 +132,8 @@ public:
     /// Starts copying `rows` whole rows of RGB565 (`srcStridePixels` apart)
     /// into frame buffer `index` from row `y`, going on until WaitRowsCopy;
     /// one at a time, so a second waits for the first. False, having started
-    /// nothing, when the platform cannot: the caller copies them itself.
+    /// nothing, when the platform cannot: the caller copies them itself. Not
+    /// for a 24-bit panel (StartSwappedCopy).
     virtual bool StartRowsCopy(int32_t index, int32_t y, int32_t rows, const uint8_t* src, int32_t srcStridePixels)
     {
         (void)index;
@@ -126,11 +143,29 @@ public:
         (void)srcStridePixels;
         return false;
     }
-    /// Waits for the copy StartRowsCopy or StartPartsCopy started, if one is
-    /// going.
+    /// For a 24-bit panel: starts copying `rows` runs of `pixels` RGB888
+    /// pixels (`srcStridePixels` apart) into frame buffer `index`, the first
+    /// at (x, y), swapping each one's red and blue. It goes on until
+    /// WaitRowsCopy; one at a time, so a second waits for the first. False,
+    /// having started nothing, when the platform cannot: the caller swaps
+    /// them itself.
+    virtual bool StartSwappedCopy(int32_t index, int32_t x, int32_t y, int32_t pixels, int32_t rows, const uint8_t* src,
+                                  int32_t srcStridePixels)
+    {
+        (void)index;
+        (void)x;
+        (void)y;
+        (void)pixels;
+        (void)rows;
+        (void)src;
+        (void)srcStridePixels;
+        return false;
+    }
+    /// Waits for the copy StartRowsCopy, StartSwappedCopy or StartPartsCopy
+    /// started, if one is going.
     virtual void WaitRowsCopy() {}
-    /// A run of pixels for StartPartsCopy: `pixels` RGB565 pixels at `src`,
-    /// to go to (x, y) of a frame buffer.
+    /// A run of pixels for StartPartsCopy: `pixels` pixels at `src`, as the
+    /// frame buffers hold them, to go to (x, y) of a frame buffer.
     struct RowPart
     {
         const uint8_t* src;
@@ -161,10 +196,10 @@ public:
         (void)rows;
         return false;
     }
-    /// Copies `rows` runs of `pixels` RGB565 pixels of frame buffer `from`,
-    /// the first at (x, y), to `dst`, `dstStride` bytes apart, and returns
-    /// once they are there. False when the platform cannot: the caller copies
-    /// them itself.
+    /// Copies `rows` runs of `pixels` pixels of frame buffer `from`, the
+    /// first at (x, y), to `dst`, `dstStride` bytes apart, and returns once
+    /// they are there: in RGB565, or from a 24-bit panel in RGB888, swapped.
+    /// False when the platform cannot: the caller copies them itself.
     virtual bool CopyOut(int32_t from, int32_t x, int32_t y, int32_t pixels, int32_t rows, uint8_t* dst,
                          size_t dstStride)
     {

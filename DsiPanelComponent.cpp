@@ -1,56 +1,26 @@
 #include "DsiPanelComponent.h"
 
 #include "DekiGPIO.h"  // from deki-gpio
-#include "DsiDisplay.h"
 #include "InitSequence.h"
 #include "MipiDsi.h"
+#include "StartedDsi.h"
 
 #include <deki/Engine.h>
 #include <deki/LogSystem.h>
 #include <deki/SceneSystem.h>
 #include <deki/Time.h>
 
-#include <memory>
-
 namespace DekiDisplay
 {
 
-namespace
-{
-
-// The started panel, kept for the life of the program, like the other
-// drivers the boot scene starts.
-struct StartedDsiPanel
-{
-    std::unique_ptr<IDsiPanel> panel;
-    std::unique_ptr<DsiDisplay> display;
-};
-std::unique_ptr<StartedDsiPanel> s_DsiPanel;
-
-}  // namespace
-
 void DsiPanelComponent::Stop()
 {
-    if (!s_DsiPanel)
-    {
-        return;
-    }
-    Deki::Engine& engine = Deki::Engine::GetInstance();
-    if (engine.GetDisplay() == s_DsiPanel->display.get())
-    {
-        engine.SetDisplay(nullptr, "");  // shuts the display down
-    }
-    s_DsiPanel.reset();
+    StartedDsi::Stop();
 }
 
 bool DsiPanelComponent::GetStartedSize(int32_t& width, int32_t& height)
 {
-    if (!s_DsiPanel)
-    {
-        return false;
-    }
-    s_DsiPanel->display->GetDisplaySize(&width, &height);
-    return true;
+    return StartedDsi::GetSize(width, height);
 }
 
 void DsiPanelComponent::Setup(SetupCallback onComplete)
@@ -63,9 +33,9 @@ void DsiPanelComponent::Setup(SetupCallback onComplete)
         }
     };
 
-    if (s_DsiPanel)
+    if (StartedDsi::IsStarted())
     {
-        DEKI_LOG_ERROR("DsiPanelComponent: a DSI panel is already started; one per board");
+        DEKI_LOG_ERROR("DsiPanelComponent: a DSI display is already started; one per board");
         finish(false);
         return;
     }
@@ -126,62 +96,42 @@ void DsiPanelComponent::Setup(SetupCallback onComplete)
         Deki::Time::Delay(20);
     }
 
-    auto started = std::make_unique<StartedDsiPanel>();
-    started->panel = MipiDsi::Create(config);
-    if (!started->panel)
-    {
-        finish(false);  // the platform said why
-        return;
-    }
-
-    DEKI_LOG_INFO("DsiPanelComponent: %dx%d on %d lane%s at %d Mbps, %d MHz pixel clock, %s start-up (%u commands)",
-                  static_cast<int>(panelWidth), static_cast<int>(panelHeight), static_cast<int>(dataLanes),
-                  dataLanes == 1 ? "" : "s", static_cast<int>(laneMbps), static_cast<int>(pixelClockHz / 1000000),
-                  init.empty() ? "no" : "the board's", static_cast<unsigned>(init.size()));
-    // Frames are timed to the refresh the panel really gets: one timed to
-    // a faster clock than the platform made is drawn and never shown.
-    const uint32_t realHz = started->panel->GetPixelClockHz();
-    if (realHz != 0 && realHz != config.pixelClockHz)
-    {
-        DEKI_LOG_INFO("DsiPanelComponent: the platform makes the pixel clock %u kHz, not %u kHz",
-                      static_cast<unsigned>(realHz / 1000), static_cast<unsigned>(config.pixelClockHz / 1000));
-        config.pixelClockHz = realHz;
-    }
-    for (const InitStep& step : init)
-    {
-        if (!started->panel->Command(step.cmd, step.params.data(), step.params.size()))
-        {
-            DEKI_LOG_ERROR("DsiPanelComponent: the panel did not take command %02X of its start-up", step.cmd);
-            finish(false);
-            return;
-        }
-        if (step.delayMs > 0)
-        {
-            Deki::Time::Delay(step.delayMs);
-        }
-    }
-    if (!started->panel->Start())
-    {
-        finish(false);
-        return;
-    }
-
-    started->display = std::make_unique<DsiDisplay>(*started->panel, panelWidth, panelHeight,
-                                                    config.RefreshPeriodUs());
     DsiDisplay::Options options;
     options.backlightPin = blPin;
     options.backlightInvert = blInvert;
     options.backlightPwmHz = blPwmHz > 0 ? static_cast<uint32_t>(blPwmHz) : 0u;
     options.brightness = static_cast<float>(blBrightness) / 100.0f;
     options.strips = drawInStrips;
-    if (!started->display->Start(options))
+
+    const bool started = StartedDsi::Start(
+        config, options, "DekiDisplay DSI",
+        [&](IDsiPanel& panel)
+        {
+            DEKI_LOG_INFO("DsiPanelComponent: %dx%d on %d lane%s at %d Mbps, %d MHz pixel clock, %s start-up (%u "
+                          "commands)",
+                          static_cast<int>(panelWidth), static_cast<int>(panelHeight), static_cast<int>(dataLanes),
+                          dataLanes == 1 ? "" : "s", static_cast<int>(laneMbps),
+                          static_cast<int>(pixelClockHz / 1000000), init.empty() ? "no" : "the board's",
+                          static_cast<unsigned>(init.size()));
+            for (const InitStep& step : init)
+            {
+                if (!panel.Command(step.cmd, step.params.data(), step.params.size()))
+                {
+                    DEKI_LOG_ERROR("DsiPanelComponent: the panel did not take command %02X of its start-up", step.cmd);
+                    return false;
+                }
+                if (step.delayMs > 0)
+                {
+                    Deki::Time::Delay(step.delayMs);
+                }
+            }
+            return true;
+        });
+    if (!started)
     {
         finish(false);
         return;
     }
-
-    s_DsiPanel = std::move(started);
-    Deki::Engine::GetInstance().SetDisplay(s_DsiPanel->display.get(), "DekiDisplay DSI");
     // The display outlives scene changes.
     if (GetOwner())
     {

@@ -193,5 +193,12 @@
     "Vertical front porch, in lines": "垂直前肩（行）",
     "Vertical sync pulse, in lines": "垂直同步脉冲（行）",
     "Vsync Pulse": "垂直同步脉冲",
-    "Width in pixels": "宽度（像素）"
+    "Width in pixels": "宽度（像素）",
+    "Hdmi Display Component": "HDMI 显示组件",
+    "Resolution": "分辨率",
+    "Size1280x720": "1280x720",
+    "Size800x600": "800x600",
+    "Shows the game on an HDMI monitor, through an LT8912B bridge on the chip's MIPI-DSI link.": "通过芯片 MIPI-DSI 链路上的 LT8912B 桥接芯片，在 HDMI 显示器上显示游戏。",
+    "The picture's size, 60 times a second. The platform's screen size should be the same, so the editor shows what the monitor will": "画面的大小，每秒 60 次。平台的屏幕尺寸应与之相同，这样编辑器显示的就是显示器上的画面",
+    "The I2C port the bridge is on (an I2C Bus component must start that port before this one)": "桥接芯片所在的 I2C 端口（必须先由 I2C Bus 组件启动该端口）"
 }

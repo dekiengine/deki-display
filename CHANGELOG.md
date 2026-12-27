@@ -8,6 +8,17 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Added
+- **HDMI** (`HdmiDisplayComponent`): a board with an LT8912B bridge on its
+  MIPI-DSI link, such as the Olimex ESP32-P4-PC, shows the game on a monitor,
+  at 1280x720 or 800x600 and 60 Hz.
+- **24-bit DSI** (`DsiPanelConfig::pixels24Bit`, `IDsiPanel::Is24Bit`): the
+  game draws in RGB888, and `DsiDisplay` swaps each pixel to the blue-first
+  order DSI sends as it copies it in (`IDsiPanel::StartSwappedCopy`, by DMA
+  where the platform has it). RGB565 panels are unchanged.
+
 ## 0.71.0
 
 ### Added

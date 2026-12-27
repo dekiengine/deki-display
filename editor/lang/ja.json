@@ -193,5 +193,12 @@
     "Vertical front porch, in lines": "垂直フロントポーチ (ライン)",
     "Vertical sync pulse, in lines": "垂直同期パルス (ライン)",
     "Vsync Pulse": "垂直同期パルス",
-    "Width in pixels": "幅 (ピクセル)"
+    "Width in pixels": "幅 (ピクセル)",
+    "Hdmi Display Component": "HDMI ディスプレイコンポーネント",
+    "Resolution": "解像度",
+    "Size1280x720": "1280x720",
+    "Size800x600": "800x600",
+    "Shows the game on an HDMI monitor, through an LT8912B bridge on the chip's MIPI-DSI link.": "チップの MIPI-DSI リンクにつながった LT8912B ブリッジを通して、ゲームを HDMI モニターに表示します。",
+    "The picture's size, 60 times a second. The platform's screen size should be the same, so the editor shows what the monitor will": "映像のサイズです (毎秒 60 回)。エディターがモニターと同じ表示になるように、プラットフォームの画面サイズも同じにしてください",
+    "The I2C port the bridge is on (an I2C Bus component must start that port before this one)": "ブリッジが接続されている I2C ポート (このコンポーネントより前に、I2C Bus コンポーネントでそのポートを開始しておく必要があります)"
 }

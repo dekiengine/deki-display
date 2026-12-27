@@ -14,6 +14,7 @@ A display library Deki owns: panel controllers, the buses they are on and their 
 | SSD1351 OLED | SPI, parallel | tested against LovyanGFX's bytes, not yet on a board |
 | CO5300 AMOLED panel | QSPI | tested against LovyanGFX's bytes, not yet on a board |
 | MIPI-DSI panels in video mode (EK79007, ...) | MIPI-DSI | runs on the Elecrow CrowPanel Advanced 9" (ESP32-P4) |
+| HDMI monitors, through an LT8912B | MIPI-DSI to the LT8912B, set up over I2C | the bridge takes the picture on the Olimex ESP32-P4-PC; not yet seen on a monitor |
 | GT911 touch | I2C | runs on the LilyGO T-Deck Plus |
 | CST816S/T touch | I2C | runs on the LilyGO T-Display S3 AMOLED |
 | FT5x06/FT6x06 touch | I2C | tested against a scripted bus, not yet on a board |
@@ -78,6 +79,14 @@ Its settings are what the panel's maker gives: the size, the data lanes and thei
 The platform drives the link (deki-esp32-integration: ESP-IDF's esp_lcd DSI driver, on the ESP32-P4). The P4's DSI PHY needs its supply first: an `ESP32LdoSetup` step for LDO channel 3 at 2.5 V, before the panel. Touch goes after the panel as with the others, laid over it at its size.
 
 What the device decides for itself (frames sent from the other core, tear-free frames from the TE line or the scanline) and what a board must set is in the engine's guide, [Making it fast](https://github.com/dekiengine/deki-editor/blob/master/docs/performance.md).
+
+## HDMI
+
+`HdmiDisplayComponent` shows the game on an HDMI monitor, on a board with Lontium's LT8912B, which makes HDMI from the chip's MIPI-DSI stream. It sets the bridge up over I2C and starts the stream; the I2C Bus component for that bus goes before it in the boot scene. On the ESP32-P4, so does the DSI supply, as for a panel. Pick the `resolution`: 1280x720 or 800x600, both at 60 Hz.
+
+The bridge takes nothing less than 24 bits a pixel, so the game draws in RGB888: set the platform's `colorFormat` to it. The frames are drawn in strips in internal RAM (the project's Frame Mode, Auto or Strips) and copied into the frame buffers with red and blue swapped, which on the ESP32-P4 the 2D-DMA does.
+
+The picture is sent with or without a monitor, so one can be plugged in later. The log says at start whether one is there and what it is called. HDMI sound and other resolutions are not there yet.
 
 ## Namespace
 

@@ -8,6 +8,7 @@
 // - DsiDisplay: the game draws into the buffer not on screen, after the
 //   refresh still reading it has ended; Present shows the buffer it is given,
 //   or copies a buffer of the game's own into the free one.
+//   A 24-bit panel's frames, blue first, are what the game drew red first.
 // - DsiPanelConfig: the refresh period its timing gives.
 
 #include <gtest/gtest.h>
@@ -22,6 +23,7 @@
 
 #include <algorithm>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -66,12 +68,14 @@ std::vector<Step> Of(Step::Kind kind)
 class FakeDsiPanel : public IDsiPanel
 {
 public:
-    FakeDsiPanel(int32_t width, int32_t height, int32_t buffers) : height(height)
+    FakeDsiPanel(int32_t width, int32_t height, int32_t buffers, bool is24Bit = false)
+        : height(height),
+          pixelBytes(is24Bit ? 3 : 2)
     {
         for (int32_t i = 0; i < buffers; ++i)
         {
             // Not black: Start must clear them.
-            m_Buffers.emplace_back(static_cast<size_t>(width) * height * 2, uint8_t{ 0xA5 });
+            m_Buffers.emplace_back(static_cast<size_t>(width) * height * pixelBytes, uint8_t{ 0xA5 });
         }
     }
 
@@ -88,6 +92,7 @@ public:
         g_Steps.push_back(Step{ Step::Start });
         return true;
     }
+    bool Is24Bit() const override { return pixelBytes == 3; }
     int32_t GetFrameBufferCount() const override { return static_cast<int32_t>(m_Buffers.size()); }
     uint8_t* GetFrameBuffer(int32_t index) const override
     {
@@ -139,6 +144,8 @@ public:
     // so a display that reads or reuses the source too early is caught.
     bool StartRowsCopy(int32_t index, int32_t y, int32_t rows, const uint8_t* src, int32_t stride) override
     {
+        // never asked of a 24-bit panel
+        EXPECT_FALSE(Is24Bit());
         if (!copiesRows)
         {
             return false;
@@ -148,6 +155,33 @@ public:
         pendingSrc = src;
         pendingStride = stride;
         ++rowCopies;
+        return true;
+    }
+    bool StartSwappedCopy(int32_t index, int32_t x, int32_t y, int32_t pixels, int32_t rows, const uint8_t* src,
+                          int32_t stride) override
+    {
+        EXPECT_TRUE(Is24Bit());
+        if (!copiesRows)
+        {
+            return false;
+        }
+        WaitRowsCopy();
+        const size_t rowBytes = m_Buffers[0].size() / static_cast<size_t>(height);
+        pendingSwap = [=, this]
+        {
+            for (int32_t r = 0; r < rows; ++r)
+            {
+                uint8_t* to = m_Buffers[static_cast<size_t>(index)].data() + (y + r) * rowBytes + x * 3;
+                const uint8_t* from = src + static_cast<size_t>(r) * stride * 3;
+                for (int32_t i = 0; i < pixels; ++i)
+                {
+                    to[i * 3] = from[i * 3 + 2];
+                    to[i * 3 + 1] = from[i * 3 + 1];
+                    to[i * 3 + 2] = from[i * 3];
+                }
+            }
+        };
+        ++swappedCopies;
         return true;
     }
     bool StartPartsCopy(int32_t index, const RowPart* parts, int32_t count) override
@@ -164,12 +198,17 @@ public:
     }
     void WaitRowsCopy() override
     {
-        const size_t rowWidth = m_Buffers[0].size() / static_cast<size_t>(height) / 2;
+        if (pendingSwap)
+        {
+            pendingSwap();
+            pendingSwap = nullptr;
+        }
+        const size_t rowWidth = m_Buffers[0].size() / static_cast<size_t>(height) / pixelBytes;
         for (const RowPart& p : pendingParts)
         {
             std::memcpy(m_Buffers[static_cast<size_t>(pendingPartsIndex)].data() +
-                            (static_cast<size_t>(p.y) * rowWidth + static_cast<size_t>(p.x)) * 2,
-                        p.src, static_cast<size_t>(p.pixels) * 2);
+                            (static_cast<size_t>(p.y) * rowWidth + static_cast<size_t>(p.x)) * pixelBytes,
+                        p.src, static_cast<size_t>(p.pixels) * pixelBytes);
         }
         pendingParts.clear();
         if (!pending.on)
@@ -206,8 +245,13 @@ public:
         const size_t rowBytes = m_Buffers[0].size() / static_cast<size_t>(height);
         for (int32_t r = 0; r < rows; ++r)
         {
-            std::memcpy(dst + r * dstStride, m_Buffers[static_cast<size_t>(from)].data() + (y + r) * rowBytes + x * 2,
-                        static_cast<size_t>(pixels) * 2);
+            const uint8_t* src = m_Buffers[static_cast<size_t>(from)].data() + (y + r) * rowBytes + x * pixelBytes;
+            uint8_t* to = dst + r * dstStride;
+            std::memcpy(to, src, static_cast<size_t>(pixels) * pixelBytes);
+            for (int32_t i = 0; Is24Bit() && i < pixels; ++i)
+            {
+                std::swap(to[i * 3], to[i * 3 + 2]);
+            }
         }
         return true;
     }
@@ -221,9 +265,12 @@ public:
     std::vector<RowPart> pendingParts;
     int32_t pendingPartsIndex = 0;
     int partCopies = 0;
+    std::function<void()> pendingSwap;
+    int swappedCopies = 0;
     bool copiesRows = false;
     int rowsBetween = 0;  // rows copied from one frame buffer into another
     int32_t height = 0;
+    size_t pixelBytes = 2;
     Pending pending;
     const uint8_t* pendingSrc = nullptr;
     int32_t pendingStride = 0;
@@ -1019,18 +1066,62 @@ TEST_F(DsiTest, TwoPartsOfAStripKeepWhatIsBetweenThem)
     display.Shutdown();
 }
 
+namespace
+{
+// Pixel `i` of a buffer the game draws in, told apart by `v`: on a 24-bit
+// panel its red, green and blue differ, so swapped ones are caught.
+void Draw(uint8_t* buffer, size_t i, uint8_t v, bool is24Bit)
+{
+    if (is24Bit)
+    {
+        buffer[i * 3] = v;
+        buffer[i * 3 + 1] = static_cast<uint8_t>(v ^ 0x5A);
+        buffer[i * 3 + 2] = static_cast<uint8_t>(~v);
+        return;
+    }
+    buffer[i * 2] = v;
+    buffer[i * 2 + 1] = v;
+}
+// Whether pixel `i` of such a buffer is the one drawn for `v`.
+bool Drawn(const uint8_t* buffer, size_t i, uint8_t v, bool is24Bit)
+{
+    uint8_t want[3] = {};
+    Draw(want, 0, v, is24Bit);
+    return std::memcmp(buffer + i * (is24Bit ? 3 : 2), want, is24Bit ? 3 : 2) == 0;
+}
+// Whether pixel `i` of a frame buffer shows it: blue first on a 24-bit panel.
+bool Shows(const uint8_t* frame, size_t i, uint8_t v, bool is24Bit)
+{
+    uint8_t want[3] = {};
+    Draw(want, 0, v, is24Bit);
+    if (is24Bit)
+    {
+        std::swap(want[0], want[2]);
+    }
+    return std::memcmp(frame + i * (is24Bit ? 3 : 2), want, is24Bit ? 3 : 2) == 0;
+}
+}  // namespace
+
+// In RGB565 and on a 24-bit panel.
+class DsiFormatTest : public DsiTest, public ::testing::WithParamInterface<bool>
+{
+};
+INSTANTIATE_TEST_SUITE_P(In16And24Bits, DsiFormatTest, ::testing::Bool());
+
 // Hundreds of frames of changes at random, sent as the renderer sends them
 // (whole rows, or parts of a strip, two apart in one strip sometimes, strips
 // with nothing changed left out): after every frame the panel shows exactly
 // the picture, whatever each of the three buffers held stale. Each part is
 // drawn in a strip buffer whose other pixels are garbage, as the renderer
 // leaves them.
-TEST_F(DsiTest, FramesOfRandomPartsAlwaysShowThePicture)
+TEST_P(DsiFormatTest, FramesOfRandomPartsAlwaysShowThePicture)
 {
     constexpr int32_t W = 24, H = 12, kStrip = 3;
+    const bool is24Bit = GetParam();
+    const size_t bytes = is24Bit ? 3 : 2;
     for (bool byPlatform : { false, true })
     {
-        FakeDsiPanel panel(W, H, 3);
+        FakeDsiPanel panel(W, H, 3, is24Bit);
         panel.copiesRows = byPlatform;
         DsiDisplay display(panel, W, H, 16667);
         DsiDisplay::Options options;
@@ -1045,20 +1136,20 @@ TEST_F(DsiTest, FramesOfRandomPartsAlwaysShowThePicture)
         };
         auto send = [&](const Deki::Rect& part, int32_t top, bool& first)
         {
-            uint8_t* buffer = display.GetStripBuffer(static_cast<size_t>(W) * kStrip * 2);
+            uint8_t* buffer = display.GetStripBuffer(static_cast<size_t>(W) * kStrip * bytes);
             ASSERT_NE(buffer, nullptr);
-            std::memset(buffer, 0xEE, static_cast<size_t>(W) * kStrip * 2);  // what it held before
+            std::memset(buffer, 0xEE, static_cast<size_t>(W) * kStrip * bytes);  // what it held before
             for (int32_t y = part.top; y < part.bottom; ++y)
             {
                 for (int32_t x = part.left; x < part.right; ++x)
                 {
-                    const uint8_t v = picture[static_cast<size_t>(y) * W + x];
-                    buffer[(static_cast<size_t>(y - top) * W + x) * 2] = v;
-                    buffer[(static_cast<size_t>(y - top) * W + x) * 2 + 1] = v;
+                    Draw(buffer, static_cast<size_t>(y - top) * W + x, picture[static_cast<size_t>(y) * W + x],
+                         is24Bit);
                 }
             }
             DekiRendering::ScanStrip strip;
             strip.pixels = buffer;
+            strip.format = display.GetColorFormat();
             strip.stride = W;
             strip.strip = Deki::Rect{ 0, top, W, top + kStrip };
             strip.changed = part;
@@ -1135,7 +1226,7 @@ TEST_F(DsiTest, FramesOfRandomPartsAlwaysShowThePicture)
             int wrong = 0;
             for (int32_t i = 0; i < W * H; ++i)
             {
-                wrong += shown[i * 2] != picture[static_cast<size_t>(i)] ? 1 : 0;
+                wrong += Shows(shown, i, picture[static_cast<size_t>(i)], is24Bit) ? 0 : 1;
             }
             ASSERT_EQ(wrong, 0) << "frame " << frame << (byPlatform ? ", copied by the platform" : "");
         }
@@ -1148,14 +1239,16 @@ TEST_F(DsiTest, FramesOfRandomPartsAlwaysShowThePicture)
 // and what neither brought comes from the frame shown as before. Frames of
 // random moves and changes, with two and three buffers, copied by the
 // platform or by the CPU: the picture shown is always the one meant.
-TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
+TEST_P(DsiFormatTest, FramesThatMoveABlockAlwaysShowThePicture)
 {
     constexpr int32_t W = 24, H = 12, kStrip = 3;
+    const bool is24Bit = GetParam();
+    const size_t bytes = is24Bit ? 3 : 2;
     for (int kind = 0; kind < 4; ++kind)
     {
         const bool byPlatform = (kind & 1) != 0;
         const int32_t buffers = (kind & 2) != 0 ? 2 : 3;
-        FakeDsiPanel panel(W, H, buffers);
+        FakeDsiPanel panel(W, H, buffers, is24Bit);
         panel.copiesRows = byPlatform;
         DsiDisplay display(panel, W, H, 16667);
         DsiDisplay::Options options;
@@ -1171,21 +1264,21 @@ TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
         };
         auto send = [&](const Deki::Rect& part, int32_t top, bool& first)
         {
-            uint8_t* buffer = display.GetStripBuffer(static_cast<size_t>(W) * kStrip * 2);
+            uint8_t* buffer = display.GetStripBuffer(static_cast<size_t>(W) * kStrip * bytes);
             ASSERT_NE(buffer, nullptr);
             // what it held before
-            std::memset(buffer, 0xEE, static_cast<size_t>(W) * kStrip * 2);
+            std::memset(buffer, 0xEE, static_cast<size_t>(W) * kStrip * bytes);
             for (int32_t y = part.top; y < part.bottom; ++y)
             {
                 for (int32_t x = part.left; x < part.right; ++x)
                 {
-                    const uint8_t v = picture[static_cast<size_t>(y) * W + x];
-                    buffer[(static_cast<size_t>(y - top) * W + x) * 2] = v;
-                    buffer[(static_cast<size_t>(y - top) * W + x) * 2 + 1] = v;
+                    Draw(buffer, static_cast<size_t>(y - top) * W + x, picture[static_cast<size_t>(y) * W + x],
+                         is24Bit);
                 }
             }
             DekiRendering::ScanStrip strip;
             strip.pixels = buffer;
+            strip.format = display.GetColorFormat();
             strip.stride = W;
             strip.strip = Deki::Rect{ 0, top, W, top + kStrip };
             strip.changed = part;
@@ -1216,17 +1309,19 @@ TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
             {
                 const int32_t w = 1 + rnd(W), h = 1 + rnd(kStrip);
                 const int32_t x0 = rnd(W - w + 1), y0 = rnd(H - h + 1);
-                std::vector<uint8_t> into(static_cast<size_t>(W) * h * 2, 0xEE);
-                EXPECT_TRUE(
-                    display.ReadShown(Deki::Rect{ x0, y0, x0 + w, y0 + h }, into.data(), static_cast<size_t>(W) * 2));
+                std::vector<uint8_t> into(static_cast<size_t>(W) * h * bytes, 0xEE);
+                EXPECT_TRUE(display.ReadShown(Deki::Rect{ x0, y0, x0 + w, y0 + h }, into.data(),
+                                              static_cast<size_t>(W) * bytes));
                 int wrong = 0;
                 for (int32_t y = 0; y < h; ++y)
                 {
                     for (int32_t x = 0; x < W; ++x)
                     {
-                        const uint8_t want =
-                            x < w ? onScreen[static_cast<size_t>(y0 + y) * W + x0 + x] : uint8_t{ 0xEE };
-                        wrong += into[(static_cast<size_t>(y) * W + x) * 2] != want ? 1 : 0;
+                        const size_t at = static_cast<size_t>(y) * W + x;
+                        const bool right =
+                            x < w ? Drawn(into.data(), at, onScreen[static_cast<size_t>(y0 + y) * W + x0 + x], is24Bit)
+                                  : into[at * bytes] == 0xEE;
+                        wrong += right ? 0 : 1;
                     }
                 }
                 return wrong == 0;
@@ -1334,7 +1429,7 @@ TEST_F(DsiTest, FramesThatMoveABlockAlwaysShowThePicture)
             int wrong = 0;
             for (int32_t i = 0; i < W * H; ++i)
             {
-                wrong += shown[i * 2] != picture[static_cast<size_t>(i)] ? 1 : 0;
+                wrong += Shows(shown, i, picture[static_cast<size_t>(i)], is24Bit) ? 0 : 1;
             }
             ASSERT_EQ(wrong, 0) << "frame " << frame << ", " << buffers << " buffers"
                                 << (byPlatform ? ", copied by the platform" : "");
@@ -1386,4 +1481,39 @@ TEST_F(DsiTest, WithoutStripsTheDisplayLendsNoStripBuffers)
     EXPECT_EQ(DekiRendering::FindScanOrderedDisplay(&display), nullptr);
     EXPECT_FALSE(display.LendsStripBuffers());
     EXPECT_EQ(display.GetStripBuffer(64), nullptr);
+}
+
+// A 24-bit panel's buffers are blue first, so the game is lent none; a whole
+// frame it draws is swapped into a free one.
+TEST_F(DsiTest, AWholeFrameIsSwappedOntoA24BitPanel)
+{
+    for (bool byPlatform : { false, true })
+    {
+        FakeDsiPanel panel(8, 4, 2, true);
+        panel.copiesRows = byPlatform;
+        DsiDisplay display(panel, 8, 4, 16667);
+        ASSERT_TRUE(display.Start(DsiDisplay::Options{}));
+        EXPECT_EQ(display.GetColorFormat(), Deki::ColorFormat::RGB888);
+        EXPECT_EQ(display.GetRenderBuffer(nullptr, nullptr), nullptr);
+        for (size_t i = 0; i < 8 * 4 * 3; ++i)
+        {
+            ASSERT_EQ(panel.GetFrameBuffer(0)[i], 0) << "not cleared at " << i;
+        }
+        std::vector<uint8_t> frame(8 * 4 * 3);
+        for (size_t i = 0; i < 8 * 4; ++i)
+        {
+            Draw(frame.data(), i, static_cast<uint8_t>(i + 1), true);
+        }
+        g_Steps.clear();
+        display.Present(frame.data(), 8, 4, Deki::ColorFormat::RGB888);
+        ASSERT_EQ(Of(Step::Show).size(), 1u);
+        for (size_t i = 0; i < 8 * 4; ++i)
+        {
+            EXPECT_TRUE(Shows(panel.GetFrameBuffer(panel.shown), i, static_cast<uint8_t>(i + 1), true));
+        }
+        EXPECT_EQ(panel.swappedCopies, byPlatform ? 1 : 0);
+        // A 16-bit frame is not for it.
+        display.Present(frame.data(), 8, 4, Deki::ColorFormat::RGB565);
+        EXPECT_EQ(Of(Step::Show).size(), 1u);
+    }
 }
