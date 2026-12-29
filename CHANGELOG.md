@@ -18,6 +18,8 @@ alongside one that has them.
   game draws in RGB888, and `DsiDisplay` swaps each pixel to the blue-first
   order DSI sends as it copies it in (`IDsiPanel::StartSwappedCopy`, by DMA
   where the platform has it). RGB565 panels are unchanged.
+- `IDsiPanel::GetCopySource`: a frame buffer only for the panel's own copies to
+  read, which then need not go through the CPU's cache.
 
 ## 0.71.0
 

@@ -84,8 +84,12 @@ public:
     /// it drew is swapped on its way in (StartSwappedCopy), and what is read
     /// back is swapped again.
     virtual bool Is24Bit() const { return false; }
-    /// Frame buffer `index`, width * height pixels.
+    /// Frame buffer `index`, width * height pixels, for the CPU to read and
+    /// write until the next copy into it starts.
     virtual uint8_t* GetFrameBuffer(int32_t index) const = 0;
+    /// The same, only for the panel's own copies to read (StartPartsCopy), so
+    /// that what they write need not be kept from the CPU's cache.
+    virtual const uint8_t* GetCopySource(int32_t index) const { return GetFrameBuffer(index); }
 
     /// Shows frame buffer `index` from the next refresh on, once what the
     /// CPU wrote to it has reached memory. Returns at once. A buffer shown

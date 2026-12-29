@@ -116,6 +116,7 @@ public:
     /// other. The first strip of a frame picks the frame buffer it goes into.
     void PresentStrip(const DekiRendering::ScanStrip& strip) override;
     bool LendsStripBuffers() const override { return m_StripsOn; }
+    bool LendsStripAhead() const override { return m_StripsOn; }
     /// One of two buffers in internal RAM, in turn; null when there is no
     /// memory for them (the renderer then draws in its own).
     uint8_t* GetStripBuffer(size_t bytes) override;
@@ -199,6 +200,8 @@ private:
     std::vector<IDsiPanel::RowPart> m_Parts;
     size_t m_StripsFailed = 0;  // the smallest size the two could not be had at, 0 for none
     int32_t m_NextStrip = 0;
+    // The strip whose copy into the frame was started last, and may still run.
+    const uint8_t* m_CopiedLast = nullptr;
     int32_t m_Assembling = -1;    // the frame buffer this frame's strips go into, -1 for none yet
     // Columns [left, right) of a row; empty for none.
     struct Span

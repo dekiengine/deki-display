@@ -149,9 +149,15 @@ uint8_t* DsiDisplay::GetStripBuffer(size_t bytes)
     {
         return nullptr;
     }
-    // The other one: its copy into the frame was waited for before this
-    // one's started (one copy at a time), so it is free.
+    // The other one. Asked for once the one before it is presented, its copy
+    // into the frame was waited for as that one's started (one copy at a
+    // time); asked for earlier (LendsStripAhead), that copy may still run.
     uint8_t* b = m_StripBuffers[m_NextStrip];
+    if (m_CopiedLast == b)
+    {
+        m_Panel.WaitRowsCopy();
+        m_CopiedLast = nullptr;
+    }
     m_NextStrip ^= 1;
     return b;
 }
@@ -339,7 +345,7 @@ bool DsiDisplay::MoveBlocks(const Deki::Rect* dests, int32_t count, int32_t dx, 
     // The rows in one copy, left running while the renderer draws the first
     // strip: every later copy into the frame waits for the one before it. The
     // parts of a row do not overlap, so they may be copied in any order.
-    const uint8_t* const shown = m_Panel.GetFrameBuffer(m_Shown);
+    const uint8_t* const shown = m_Panel.GetCopySource(m_Shown);
     const std::vector<Span>& stale = m_Stale[Slot(into)];
     m_Panel.WaitRowsCopy();
     m_Parts.clear();
@@ -450,6 +456,7 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
         return;  // nothing changed: its rows come from the frame shown before
     }
     const bool lent = s.pixels == m_StripBuffers[0] || s.pixels == m_StripBuffers[1];
+    m_CopiedLast = lent ? s.pixels : nullptr;
     const int32_t y0 = std::max(top, c.top);
     const int32_t y1 = std::min(bottom, c.bottom);
     if (c.left <= 0 && c.right >= m_Width)
@@ -488,7 +495,7 @@ void DsiDisplay::PresentStrip(const DekiRendering::ScanStrip& s)
         // across both, so what lies between, not drawn, is brought from the
         // frame shown now where this buffer holds it stale.
         const std::vector<Span>& stale = m_Stale[Slot(m_Assembling)];
-        const uint8_t* shown = m_Assembling != m_Shown ? m_Panel.GetFrameBuffer(m_Shown) : nullptr;
+        const uint8_t* shown = m_Assembling != m_Shown ? m_Panel.GetCopySource(m_Shown) : nullptr;
         for (int32_t y = y0; y < y1; ++y)
         {
             // On a 24-bit panel what was drawn goes in on its own below,
@@ -695,7 +702,7 @@ void DsiDisplay::KeepStaleParts(int32_t index)
         return;
     }
     const std::vector<Span>& stale = m_Stale[Slot(index)];
-    const uint8_t* const from = m_Panel.GetFrameBuffer(m_Shown);
+    const uint8_t* const from = m_Panel.GetCopySource(m_Shown);
     const size_t rowBytes = static_cast<size_t>(m_Width) * m_PixelBytes;
     // Parts of rows are gathered and copied together; whole rows, as they
     // come. They never cover the same pixels.
