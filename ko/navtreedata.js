@@ -30,13 +30,14 @@ var NAVTREE =
     [ "컴포넌트 레퍼런스", "index.html#component-reference", [
       [ "DisplayPanelComponent", "index.html#c-displaypanelcomponent", null ],
       [ "DsiPanelComponent", "index.html#c-dsipanelcomponent", null ],
+      [ "HdmiDisplayComponent", "index.html#c-hdmidisplaycomponent", null ],
       [ "TouchPanelComponent", "index.html#c-touchpanelcomponent", null ]
     ] ],
     [ "변경 내역", "index.html#changelog", [
-      [ "0.71.0", "index.html#autotoc_md0", null ],
+      [ "0.72.0", "index.html#autotoc_md0", null ],
       [ "Added", "index.html#autotoc_md1", null ],
-      [ "0.70.0", "index.html#autotoc_md2", null ],
-      [ "Changed", "index.html#autotoc_md3", null ]
+      [ "0.71.0", "index.html#autotoc_md2", null ],
+      [ "Added", "index.html#autotoc_md3", null ]
     ] ]
   ] ]
 ];

@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki パッケージリファレンス</div>
   </td>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 独自のディスプレイライブラリ。趣味のボードでよく使われる画面を動かし、タッチを読み、どのフレームも丸ごと送ります。</p>
-<p>リポジトリ: <a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新リリース: 0.71.0 · エンジン 0.71.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-spi/ja/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/ja/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/ja/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a></p>
+<p>リポジトリ: <a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新リリース: 0.72.0 · エンジン 0.72.0 以降が必要 · 依存: <a href="https://dekiengine.github.io/deki-spi/ja/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/ja/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/ja/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/ja/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/ja/">deki-rendering</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> か、パッケージマネージャーからインストールします。エンジン自身のコンポーネントと C++ API は <a href="https://dekiengine.github.io/docs/ja/">Deki のドキュメント</a>にあります。</p>
 <p>エディターでは <b>Display</b> と表示されます。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -152,6 +152,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-dsipanelcomponent" title="DsiPanelComponent">DsiPanelComponent</a>  </td><td class="markdownTableBodyNone">ディスプレイ  </td><td class="markdownTableBodyNone">ゲームが直接描き込むフレームバッファーから、ビデオモードの MIPI-DSI パネル (EK79007 など) を駆動し、エンジンに渡します。  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-hdmidisplaycomponent" title="HdmiDisplayComponent">HdmiDisplayComponent</a>  </td><td class="markdownTableBodyNone">ディスプレイ  </td><td class="markdownTableBodyNone">チップの MIPI-DSI リンクにつながった LT8912B ブリッジを通して、ゲームを HDMI モニターに表示します。  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-touchpanelcomponent" title="TouchPanelComponent">TouchPanelComponent</a>  </td><td class="markdownTableBodyNone">ディスプレイ  </td><td class="markdownTableBodyNone">Deki 独自のディスプレイライブラリでパネルのタッチコントローラー (I2C の GT911、CST816、FT5x06、SPI の XPT2046) を読み取り、ポインター入力にします。  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
@@ -165,6 +167,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">MIPI-DSI Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_DSI</span>  </td><td class="markdownTableBodyNone">オン  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">HDMI Display  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_HDMI</span>  </td><td class="markdownTableBodyNone">オン  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Touch Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_TOUCH</span>  </td><td class="markdownTableBodyNone">オン  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
@@ -315,6 +319,20 @@ DsiPanelComponent</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">drawInStrips</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">フレームを内部 RAM で描いたストリップで受け取り、次のストリップを描いている間に各ストリップをフレームバッファーへコピーします (プラットフォームにあれば DMA で)。内部 RAM のほうがずっと速いので、PSRAM にあるフレームバッファー向けです。オフ: フレームをフレームバッファーに直接描きます。それでも、プロジェクトのフレームモード (自動またはストリップ) とそのストリップの高さで決まります  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="c-hdmidisplaycomponent"></a>
+HdmiDisplayComponent</h2>
+<p>チップの MIPI-DSI リンクにつながった LT8912B ブリッジを通して、ゲームを HDMI モニターに表示します。</p>
+<p>インスペクターでの名前: HDMI ディスプレイコンポーネント · カテゴリ: ディスプレイ · 型: <span class="tt">DekiDisplay::HdmiDisplayComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">プロパティ  </th><th class="markdownTableHeadNone">型  </th><th class="markdownTableHeadNone">デフォルト  </th><th class="markdownTableHeadNone">制約  </th><th class="markdownTableHeadNone">説明  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">resolution</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Size1280x720"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Size1280x720</span>, <span class="tt">Size800x600</span>  </td><td class="markdownTableBodyNone">映像のサイズです (毎秒 60 回)。エディターがモニターと同じ表示になるように、プラットフォームの画面サイズも同じにしてください  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">i2cPort</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 から 3  </td><td class="markdownTableBodyNone">ブリッジが接続されている I2C ポート (このコンポーネントより前に、I2C Bus コンポーネントでそのポートを開始しておく必要があります)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">frameBuffers</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">3</span>  </td><td class="markdownTableBodyNone">1 から 3  </td><td class="markdownTableBodyNone">フレームバッファーの数です。2: 一方を描いている間にもう一方を表示するのでティアリングしませんが、各フレームは前のフレームをまだ送っているリフレッシュを待ちます。3: 常に 1 つ空いているので描画は待ちませんが、1 フレーム分のメモリが増えます。1: 1 フレーム分のメモリを節約でき、フレームは表示中に描かれます  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="c-touchpanelcomponent"></a>
 TouchPanelComponent</h2>
 <p>Deki 独自のディスプレイライブラリでパネルのタッチコントローラー (I2C の GT911、CST816、FT5x06、SPI の XPT2046) を読み取り、ポインター入力にします。</p>
@@ -353,23 +371,25 @@ TouchPanelComponent</h2>
 変更履歴</h1>
 <p>変更履歴は英語です。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.71.0</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>HDMI</b> (<span class="tt">HdmiDisplayComponent</span>): a board with an LT8912B bridge on its MIPI-DSI link, such as the Olimex ESP32-P4-PC, shows the game on a monitor, at 1280x720 or 800x600 and 60 Hz.</li>
+<li><b>24-bit DSI</b> (<span class="tt">DsiPanelConfig::pixels24Bit</span>, <span class="tt">IDsiPanel::Is24Bit</span>): the game draws in RGB888, and <span class="tt">DsiDisplay</span> swaps each pixel to the blue-first order DSI sends as it copies it in (<span class="tt">IDsiPanel::StartSwappedCopy</span>, by DMA where the platform has it). RGB565 panels are unchanged.</li>
+<li><span class="tt">IDsiPanel::GetCopySource</span>: a frame buffer only for the panel's own copies to read, which then need not go through the CPU's cache.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.71.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>DSI panels move several blocks in one frame</b> (<span class="tt">MoveBlocks</span>): the tiles or rows of a list that scrolls, copied together from the frame shown.</li>
 <li><b>DSI panels hand back the frame they show</b> (<span class="tt">ReadShown</span>), so a popup is drawn over it instead of over a page drawn again.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.70.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li><b>DSI panels move a sliding page</b> from the frame they show into the next one (<span class="tt">MovePixels</span>), with two frame buffers or more, so the renderer draws only the edge that comes into view.</li>
-</ul>
 <p>それ以前のリリース: <a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>パッケージのリフレクションデータから生成しています (エンジン 0.71.1)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
+<p>パッケージのリフレクションデータから生成しています (エンジン 0.72.0)。プロパティ名はシーンファイルで使われるキーです。名前を変えても別名が残ります (<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">互換性</a>)。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

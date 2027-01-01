@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki 패키지 레퍼런스</div>
   </td>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 자체 디스플레이 라이브러리. 취미용 보드에서 흔히 쓰는 화면을 구동하고, 터치를 읽고, 모든 프레임을 온전히 보냅니다.</p>
-<p>저장소: <a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 최신 릴리스: 0.71.0 · 엔진 0.71.0 이상 필요 · 의존: <a href="https://dekiengine.github.io/deki-spi/ko/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/ko/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/ko/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/ko/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/ko/">deki-rendering</a></p>
+<p>저장소: <a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 최신 릴리스: 0.72.0 · 엔진 0.72.0 이상 필요 · 의존: <a href="https://dekiengine.github.io/deki-spi/ko/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/ko/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/ko/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/ko/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/ko/">deki-rendering</a></p>
 <p><span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> 또는 패키지 관리자로 설치합니다. 엔진 자체의 컴포넌트와 C++ API는 <a href="https://dekiengine.github.io/docs/ko/">Deki 문서</a>에 있습니다.</p>
 <p>에디터에는 <b>Display</b>(으)로 표시됩니다.</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -152,6 +152,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-dsipanelcomponent" title="DsiPanelComponent">DsiPanelComponent</a>  </td><td class="markdownTableBodyNone">디스플레이  </td><td class="markdownTableBodyNone">게임이 직접 그리는 프레임 버퍼로 비디오 모드의 MIPI-DSI 패널(EK79007 등)을 구동하고 엔진에 넘깁니다.  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-hdmidisplaycomponent" title="HdmiDisplayComponent">HdmiDisplayComponent</a>  </td><td class="markdownTableBodyNone">디스플레이  </td><td class="markdownTableBodyNone">칩의 MIPI-DSI 링크에 연결된 LT8912B 브리지를 통해 게임을 HDMI 모니터에 표시합니다.  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-touchpanelcomponent" title="TouchPanelComponent">TouchPanelComponent</a>  </td><td class="markdownTableBodyNone">디스플레이  </td><td class="markdownTableBodyNone">Deki 자체 디스플레이 라이브러리로 패널의 터치 컨트롤러(I2C의 GT911, CST816, FT5x06; SPI의 XPT2046)를 읽어 포인터 입력으로 사용합니다.  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
@@ -165,6 +167,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">MIPI-DSI Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_DSI</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">HDMI Display  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_HDMI</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Touch Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_TOUCH</span>  </td><td class="markdownTableBodyNone">켜짐  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
@@ -315,6 +319,20 @@ DsiPanelComponent</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">drawInStrips</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">프레임을 내부 RAM에서 그린 스트립으로 받아, 다음 스트립을 그리는 동안 각 스트립을 프레임 버퍼로 복사합니다(플랫폼에 있으면 DMA로). 내부 RAM이 훨씬 빠르므로 PSRAM에 있는 프레임 버퍼용입니다. 끄면: 프레임을 프레임 버퍼에 바로 그립니다. 그래도 프로젝트의 프레임 모드(자동 또는 스트립)와 그 스트립 높이가 결정합니다  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="c-hdmidisplaycomponent"></a>
+HdmiDisplayComponent</h2>
+<p>칩의 MIPI-DSI 링크에 연결된 LT8912B 브리지를 통해 게임을 HDMI 모니터에 표시합니다.</p>
+<p>인스펙터 이름: HDMI 디스플레이 컴포넌트 · 카테고리: 디스플레이 · 유형: <span class="tt">DekiDisplay::HdmiDisplayComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">속성  </th><th class="markdownTableHeadNone">유형  </th><th class="markdownTableHeadNone">기본값  </th><th class="markdownTableHeadNone">제약  </th><th class="markdownTableHeadNone">설명  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">resolution</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Size1280x720"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Size1280x720</span>, <span class="tt">Size800x600</span>  </td><td class="markdownTableBodyNone">초당 60번 보내는 화면의 크기입니다. 에디터가 모니터와 같은 화면을 보여 주도록 플랫폼의 화면 크기도 같게 설정하세요  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">i2cPort</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0~3  </td><td class="markdownTableBodyNone">브리지가 연결된 I2C 포트 (이 컴포넌트보다 먼저 I2C Bus 컴포넌트가 해당 포트를 시작해야 합니다)  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">frameBuffers</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">3</span>  </td><td class="markdownTableBodyNone">1~3  </td><td class="markdownTableBodyNone">프레임 버퍼 수입니다. 2: 하나를 그리는 동안 다른 하나를 표시하므로 찢어지지 않지만, 각 프레임은 아직 이전 프레임을 보내는 중인 새로 고침을 기다립니다. 3: 항상 하나가 비어 있어 그리기가 기다리지 않는 대신 프레임 하나만큼 메모리를 더 씁니다. 1: 프레임 하나만큼 메모리를 아끼며, 프레임을 표시하는 동안 그립니다  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="c-touchpanelcomponent"></a>
 TouchPanelComponent</h2>
 <p>Deki 자체 디스플레이 라이브러리로 패널의 터치 컨트롤러(I2C의 GT911, CST816, FT5x06; SPI의 XPT2046)를 읽어 포인터 입력으로 사용합니다.</p>
@@ -353,23 +371,25 @@ TouchPanelComponent</h2>
 변경 내역</h1>
 <p>변경 내역은 영어로 되어 있습니다.</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.71.0</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>HDMI</b> (<span class="tt">HdmiDisplayComponent</span>): a board with an LT8912B bridge on its MIPI-DSI link, such as the Olimex ESP32-P4-PC, shows the game on a monitor, at 1280x720 or 800x600 and 60 Hz.</li>
+<li><b>24-bit DSI</b> (<span class="tt">DsiPanelConfig::pixels24Bit</span>, <span class="tt">IDsiPanel::Is24Bit</span>): the game draws in RGB888, and <span class="tt">DsiDisplay</span> swaps each pixel to the blue-first order DSI sends as it copies it in (<span class="tt">IDsiPanel::StartSwappedCopy</span>, by DMA where the platform has it). RGB565 panels are unchanged.</li>
+<li><span class="tt">IDsiPanel::GetCopySource</span>: a frame buffer only for the panel's own copies to read, which then need not go through the CPU's cache.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.71.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>DSI panels move several blocks in one frame</b> (<span class="tt">MoveBlocks</span>): the tiles or rows of a list that scrolls, copied together from the frame shown.</li>
 <li><b>DSI panels hand back the frame they show</b> (<span class="tt">ReadShown</span>), so a popup is drawn over it instead of over a page drawn again.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.70.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li><b>DSI panels move a sliding page</b> from the frame they show into the next one (<span class="tt">MovePixels</span>), with two frame buffers or more, so the renderer draws only the edge that comes into view.</li>
-</ul>
 <p>이전 릴리스: <a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.71.1). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
+<p>패키지의 리플렉션 데이터에서 생성했습니다(엔진 0.72.0). 속성 이름은 씬 파일에서 쓰는 키입니다. 이름을 바꿔도 별칭이 유지됩니다(<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">호환성</a>). </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->

@@ -84,7 +84,7 @@ window.addEventListener('load', function () {
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">deki-display<span id="projectnumber">&#160;0.71.1</span>
+   <div id="projectname">deki-display<span id="projectnumber">&#160;0.72.0</span>
    </div>
    <div id="projectbrief">Deki 包参考</div>
   </td>
@@ -139,7 +139,7 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="mainpage"></a></p>
 <p>Deki 自己的显示库。驱动大多数爱好者开发板使用的屏幕，读取它们的触摸，并完整地发送每一帧。</p>
-<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.71.0 · 需要引擎 0.71.0 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
+<p>仓库：<a href="https://github.com/dekiengine/deki-display">github.com/dekiengine/deki-display</a> · 最新版本：0.72.0 · 需要引擎 0.72.0 或更高版本 · 依赖：<a href="https://dekiengine.github.io/deki-spi/zh/">deki-spi</a>, <a href="https://dekiengine.github.io/deki-gpio/zh/">deki-gpio</a>, <a href="https://dekiengine.github.io/deki-i2c/zh/">deki-i2c</a>, <a href="https://dekiengine.github.io/deki-input/zh/">deki-input</a>, <a href="https://dekiengine.github.io/deki-rendering/zh/">deki-rendering</a></p>
 <p>使用 <span class="tt">DekiEditor --packages-add deki-display &lt;project&gt;</span> 或通过包管理器安装。引擎自身的组件和 C++ API 见 <a href="https://dekiengine.github.io/docs/zh/">Deki 文档</a>。</p>
 <p>在编辑器中显示为 **Display**。</p>
 <h1 class="doxsection"><a class="anchor" id="components"></a>
@@ -152,6 +152,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-dsipanelcomponent" title="DsiPanelComponent">DsiPanelComponent</a>  </td><td class="markdownTableBodyNone">显示屏  </td><td class="markdownTableBodyNone">从游戏直接绘制的帧缓冲区驱动视频模式下的 MIPI-DSI 面板（EK79007 等），并将其交给引擎。  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><a class="el" href="#c-hdmidisplaycomponent" title="HdmiDisplayComponent">HdmiDisplayComponent</a>  </td><td class="markdownTableBodyNone">显示屏  </td><td class="markdownTableBodyNone">通过芯片 MIPI-DSI 链路上的 LT8912B 桥接芯片，在 HDMI 显示器上显示游戏。  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone"><a class="el" href="#c-touchpanelcomponent" title="TouchPanelComponent">TouchPanelComponent</a>  </td><td class="markdownTableBodyNone">显示屏  </td><td class="markdownTableBodyNone">使用 Deki 自己的显示库读取面板的触摸控制器（I2C 上的 GT911、CST816、FT5x06；SPI 上的 XPT2046），作为指针输入。  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="feature-flags"></a>
@@ -165,6 +167,8 @@ document.addEventListener('DOMContentLoaded',() => { initNavTree('index.html',''
 <tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">MIPI-DSI Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_DSI</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
 <tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">HDMI Display  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_HDMI</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
+<tr class="markdownTableRowEven">
 <td class="markdownTableBodyNone">Touch Panel  </td><td class="markdownTableBodyNone"><span class="tt">DEKI_FEATURE_DISPLAY_TOUCH</span>  </td><td class="markdownTableBodyNone">开  </td></tr>
 </table>
 <h1 class="doxsection"><a class="anchor" id="component-reference"></a>
@@ -315,6 +319,20 @@ DsiPanelComponent</h2>
 <tr class="markdownTableRowOdd">
 <td class="markdownTableBodyNone"><span class="tt">drawInStrips</span>  </td><td class="markdownTableBodyNone">bool  </td><td class="markdownTableBodyNone"><span class="tt">false</span>  </td><td class="markdownTableBodyNone"></td><td class="markdownTableBodyNone">以在内部 RAM 中绘制的条带接收帧，在绘制下一条的同时把每一条复制到帧缓冲区（平台支持时用 DMA）：适用于放在 PSRAM 中的帧缓冲区，因为内部 RAM 快得多。关闭：帧直接绘制到帧缓冲区。最终仍由项目的帧模式（自动或条带）及其条带高度决定  </td></tr>
 </table>
+<h2 class="doxsection"><a class="anchor" id="c-hdmidisplaycomponent"></a>
+HdmiDisplayComponent</h2>
+<p>通过芯片 MIPI-DSI 链路上的 LT8912B 桥接芯片，在 HDMI 显示器上显示游戏。</p>
+<p>检视器中的名称：HDMI 显示组件 · 类别：显示屏 · 类型：<span class="tt">DekiDisplay::HdmiDisplayComponent</span></p>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">属性  </th><th class="markdownTableHeadNone">类型  </th><th class="markdownTableHeadNone">默认值  </th><th class="markdownTableHeadNone">约束  </th><th class="markdownTableHeadNone">说明  </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">resolution</span>  </td><td class="markdownTableBodyNone">enum  </td><td class="markdownTableBodyNone"><span class="tt">"Size1280x720"</span>  </td><td class="markdownTableBodyNone"><span class="tt">Size1280x720</span>, <span class="tt">Size800x600</span>  </td><td class="markdownTableBodyNone">画面的大小，每秒 60 次。平台的屏幕尺寸应与之相同，这样编辑器显示的就是显示器上的画面  </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone"><span class="tt">i2cPort</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">0</span>  </td><td class="markdownTableBodyNone">0 到 3  </td><td class="markdownTableBodyNone">桥接芯片所在的 I2C 端口（必须先由 I2C Bus 组件启动该端口）  </td></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone"><span class="tt">frameBuffers</span>  </td><td class="markdownTableBodyNone">int32  </td><td class="markdownTableBodyNone"><span class="tt">3</span>  </td><td class="markdownTableBodyNone">1 到 3  </td><td class="markdownTableBodyNone">帧缓冲区的数量。2 个：一个在绘制时另一个在显示，所以不会撕裂，但每一帧都要等待仍在发送上一帧的刷新。3 个：始终有一个空闲，所以绘制从不等待，代价是多占一帧的内存。1 个：省下一帧的内存，帧在显示的同时绘制  </td></tr>
+</table>
 <h2 class="doxsection"><a class="anchor" id="c-touchpanelcomponent"></a>
 TouchPanelComponent</h2>
 <p>使用 Deki 自己的显示库读取面板的触摸控制器（I2C 上的 GT911、CST816、FT5x06；SPI 上的 XPT2046），作为指针输入。</p>
@@ -353,23 +371,25 @@ TouchPanelComponent</h2>
 更新日志</h1>
 <p>更新日志为英文。</p>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md0"></a>
-0.71.0</h2>
+0.72.0</h2>
 <h2 class="doxsection"><a class="anchor" id="autotoc_md1"></a>
+Added</h2>
+<ul>
+<li><b>HDMI</b> (<span class="tt">HdmiDisplayComponent</span>): a board with an LT8912B bridge on its MIPI-DSI link, such as the Olimex ESP32-P4-PC, shows the game on a monitor, at 1280x720 or 800x600 and 60 Hz.</li>
+<li><b>24-bit DSI</b> (<span class="tt">DsiPanelConfig::pixels24Bit</span>, <span class="tt">IDsiPanel::Is24Bit</span>): the game draws in RGB888, and <span class="tt">DsiDisplay</span> swaps each pixel to the blue-first order DSI sends as it copies it in (<span class="tt">IDsiPanel::StartSwappedCopy</span>, by DMA where the platform has it). RGB565 panels are unchanged.</li>
+<li><span class="tt">IDsiPanel::GetCopySource</span>: a frame buffer only for the panel's own copies to read, which then need not go through the CPU's cache.</li>
+</ul>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
+0.71.0</h2>
+<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
 Added</h2>
 <ul>
 <li><b>DSI panels move several blocks in one frame</b> (<span class="tt">MoveBlocks</span>): the tiles or rows of a list that scrolls, copied together from the frame shown.</li>
 <li><b>DSI panels hand back the frame they show</b> (<span class="tt">ReadShown</span>), so a popup is drawn over it instead of over a page drawn again.</li>
 </ul>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md2"></a>
-0.70.0</h2>
-<h2 class="doxsection"><a class="anchor" id="autotoc_md3"></a>
-Changed</h2>
-<ul>
-<li><b>DSI panels move a sliding page</b> from the frame they show into the next one (<span class="tt">MovePixels</span>), with two frame buffers or more, so the renderer draws only the edge that comes into view.</li>
-</ul>
 <p>更早的版本：<a href="https://github.com/dekiengine/deki-display/blob/master/CHANGELOG.md">CHANGELOG.md</a></p>
 <hr  />
-<p>由包的反射数据生成（引擎 0.71.1）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
+<p>由包的反射数据生成（引擎 0.72.0）。属性名就是场景文件中使用的键。重命名后会保留别名（<a href="https://github.com/dekiengine/deki-editor/blob/master/COMPATIBILITY.md">兼容性</a>）。 </p>
 </div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
