@@ -131,6 +131,12 @@ public:
     DEKI_RANGE(1, 100)
     int32_t blBrightness = 100;
 
+    DEKI_EXPORT
+    DEKI_TOOLTIP("The most the backlight is driven with PWM, in percent, also when a game asks for full brightness. "
+                 "Below 100 for a backlight driver that flickers with its pin held high")
+    DEKI_RANGE(1, 100)
+    int32_t blMaxBrightness = 100;
+
     // ========== Drawing ==========
 
     DEKI_GROUP("Drawing")

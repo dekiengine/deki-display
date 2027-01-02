@@ -101,6 +101,7 @@ void DsiPanelComponent::Setup(SetupCallback onComplete)
     options.backlightInvert = blInvert;
     options.backlightPwmHz = blPwmHz > 0 ? static_cast<uint32_t>(blPwmHz) : 0u;
     options.brightness = static_cast<float>(blBrightness) / 100.0f;
+    options.maxBrightness = static_cast<float>(blMaxBrightness) / 100.0f;
     options.strips = drawInStrips;
 
     const bool started = StartedDsi::Start(

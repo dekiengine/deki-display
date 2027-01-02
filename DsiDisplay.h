@@ -55,6 +55,10 @@ public:
         uint32_t backlightPwmHz = 0;
         /// The PWM backlight's brightness when on, 0 to 1.
         float brightness = 1.0f;
+        /// The most the PWM backlight is driven, 0 to 1, whatever brightness
+        /// is asked for. At 1 full brightness holds the pin high; below it
+        /// the PWM never stops, for a driver that flickers with the pin held.
+        float maxBrightness = 1.0f;
         /// How long Present and GetRenderBuffer wait for a refresh to end
         /// before giving up and drawing anyway (logged once).
         uint32_t refreshTimeoutMs = 100;
@@ -92,7 +96,8 @@ public:
     uint8_t* GetRenderBuffer(int32_t* width, int32_t* height) override;
     void SetBacklight(bool on) override;
     /// The backlight's brightness, 0 to 1, from now on; with a PWM backlight
-    /// only (on and off otherwise). Kept across SetBacklight(false/true).
+    /// only (on and off otherwise). Kept across SetBacklight(false/true), and
+    /// never driven above Options::maxBrightness.
     void SetBrightness(float brightness) override;
     /// Whether the backlight is dimmed with PWM.
     bool HasBrightness() const override { return m_Pwm; }

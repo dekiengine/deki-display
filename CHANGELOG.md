@@ -8,6 +8,16 @@ breaking change bumps the minor across the editor, the engine and every
 package together, so a package with no changes of its own is still released
 alongside one that has them.
 
+## Unreleased
+
+### Fixed
+- **A backlight that flickers when held high** no longer does so at full
+  brightness: `blMaxBrightness` on `DsiPanelComponent`
+  (`DsiDisplay::Options::maxBrightness`) is the most its PWM is driven,
+  whatever a game gives `SetBrightness`. Before, a game that dimmed the
+  screen and set it back to 1 held the pin high, whatever `blBrightness` was.
+  100 by default, as before.
+
 ## 0.72.0
 
 ### Added

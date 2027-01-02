@@ -737,6 +737,46 @@ TEST_F(DsiTest, APwmBacklightIsDimmedAndKeepsItsBrightness)
     EXPECT_FLOAT_EQ(panel.levels[2], 0.5f);
 }
 
+TEST_F(DsiTest, FullBrightnessStaysUnderTheBacklightsLimit)
+{
+    // The CrowPanel's backlight flickers with its pin held high, which a game
+    // asking for full brightness must not bring back.
+    FakeDsiPanel panel(8, 4, 2);
+    DsiDisplay display(panel, 8, 4, 16667);
+    DsiDisplay::Options options;
+    options.backlightPin = 31;
+    options.backlightPwmHz = 30000;
+    options.maxBrightness = 0.98f;
+    ASSERT_TRUE(display.Start(options));
+    EXPECT_FLOAT_EQ(panel.levels.back(), 0.98f);
+
+    display.SetBrightness(0.3f);  // under the limit: as asked
+    EXPECT_FLOAT_EQ(panel.levels.back(), 0.3f);
+    display.SetBrightness(1.0f);
+    EXPECT_FLOAT_EQ(panel.levels.back(), 0.98f);
+    display.SetBacklight(false);
+    EXPECT_FLOAT_EQ(panel.levels.back(), 0.0f);
+    display.SetBacklight(true);
+    EXPECT_FLOAT_EQ(panel.levels.back(), 0.98f);
+}
+
+TEST_F(DsiTest, TheBootScenesBacklightLimitHoldsForTheGame)
+{
+    g_NextPanel = std::make_unique<FakeDsiPanel>(1024, 600, 2);
+    MipiDsi::SetFactory(&MakeFakePanel);
+    DsiPanelComponent c;
+    Configure(c);
+    c.blPwmHz = 30000;
+    c.blMaxBrightness = 98;
+    ASSERT_TRUE(RunSetup(c));
+    ASSERT_NE(g_Panel, nullptr);
+    Deki::IDisplay* display = Deki::Engine::GetInstance().GetDisplay();
+    ASSERT_NE(display, nullptr);
+    display->SetBrightness(0.5f);
+    display->SetBrightness(1.0f);
+    EXPECT_FLOAT_EQ(g_Panel->levels.back(), 0.98f);
+}
+
 TEST_F(DsiTest, WithoutPlatformPwmTheBacklightPinIsSwitched)
 {
     FakeDsiPanel panel(8, 4, 2);

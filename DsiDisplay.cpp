@@ -794,7 +794,7 @@ void DsiDisplay::SetBacklight(bool on)
     m_LightOn = on;
     if (m_Pwm)
     {
-        m_Panel.SetBacklightLevel(on ? m_Options.brightness : 0.0f);
+        m_Panel.SetBacklightLevel(on ? std::min(m_Options.brightness, m_Options.maxBrightness) : 0.0f);
         return;
     }
     DekiGpio::IDekiGPIO* gpio = DekiGpio::DekiGPIO::GetCurrent();
@@ -809,7 +809,7 @@ void DsiDisplay::SetBrightness(float brightness)
     m_Options.brightness = brightness < 0.0f ? 0.0f : (brightness > 1.0f ? 1.0f : brightness);
     if (m_Pwm && m_LightOn)
     {
-        m_Panel.SetBacklightLevel(m_Options.brightness);
+        m_Panel.SetBacklightLevel(std::min(m_Options.brightness, m_Options.maxBrightness));
     }
 }
 
